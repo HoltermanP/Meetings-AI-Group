@@ -1,5 +1,6 @@
 "use client";
 
+import BrandMark from "@/components/layout/BrandMark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -77,10 +78,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
     <aside className="flex h-full min-h-0 w-full flex-col bg-gray-50">
       {/* pr-12 op mobiel: ruimte voor sheet sluitknop */}
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-gray-200 px-4 pr-12 md:pr-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
-          <Mic className="h-4 w-4 text-white" />
-        </div>
-        <span className="truncate font-semibold text-gray-900">MeetingAI</span>
+        <BrandMark />
       </div>
 
       {/* Search */}

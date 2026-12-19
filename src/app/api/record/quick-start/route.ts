@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, isTeamMode } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatFallbackMeetingTitle } from "@/lib/meeting-recording";
 
@@ -19,10 +19,13 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { mode?: unknown; projectId?: unknown };
   const mode = body.mode === "online" ? "online" : "physical";
 
-  const inProgress = await prisma.meeting.findFirst({
-    where: { userId, status: "recording" },
-    select: { id: true, title: true },
-  });
+  // In teamstand kunnen collega's tegelijk opnemen: geen blokkade op andermans opname.
+  const inProgress = isTeamMode
+    ? null
+    : await prisma.meeting.findFirst({
+        where: { userId, status: "recording" },
+        select: { id: true, title: true },
+      });
   if (inProgress) {
     return NextResponse.json(
       { error: "Er loopt al een opname", meetingId: inProgress.id, title: inProgress.title },

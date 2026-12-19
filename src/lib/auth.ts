@@ -63,13 +63,37 @@ export type AppSession = {
   };
 };
 
+/**
+ * Teamstand (WORKSPACE_MODE=team): alle toegelaten gebruikers werken in één gedeelde
+ * werkruimte en zien elkaars meetings, projecten, medewerkers en templates.
+ * Technisch: alle data hangt aan één werkruimte-gebruiker; ieder logt in met een
+ * eigen account (naam/e-mail blijven persoonlijk). Gebruik dit alleen in een eigen
+ * installatie met eigen database en een toegangslijst (ALLOWED_EMAILS).
+ */
+export const isTeamMode = process.env.WORKSPACE_MODE === "team";
+const TEAM_WORKSPACE_EMAIL = "werkruimte@team.local";
+
+let teamWorkspaceId: string | null = null;
+async function getTeamWorkspaceId(): Promise<string> {
+  if (teamWorkspaceId) return teamWorkspaceId;
+  const ws = await prisma.user.upsert({
+    where: { email: TEAM_WORKSPACE_EMAIL },
+    update: {},
+    create: { email: TEAM_WORKSPACE_EMAIL, name: process.env.WORKSPACE_NAME?.trim() || "Team" },
+    select: { id: true },
+  });
+  teamWorkspaceId = ws.id;
+  return ws.id;
+}
+
 /** Zelfde vorm als voorheen (NextAuth), zodat API-routes minimaal wijzigen. */
 export async function auth(): Promise<AppSession | null> {
   const user = await getSessionUser();
   if (!user) return null;
   return {
     user: {
-      id: user.id,
+      // In teamstand is het data-eigenaarschap de gedeelde werkruimte.
+      id: isTeamMode ? await getTeamWorkspaceId() : user.id,
       email: user.email,
       name: user.name,
       image: user.image,

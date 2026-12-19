@@ -3,6 +3,7 @@
 import { SignOutButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
+import { brand } from "@/lib/brand";
 
 export default function NoAccess() {
   return (
@@ -13,7 +14,7 @@ export default function NoAccess() {
         </div>
         <h1 className="text-lg font-semibold text-gray-900">Geen toegang</h1>
         <p className="mt-2 text-sm text-gray-500">
-          Dit account heeft geen toegang tot AI Meetings. Log in met een ander account of vraag de beheerder om toegang.
+          Dit account heeft geen toegang tot {brand.orgName ? `${brand.orgName} ${brand.appName}` : brand.appName}. Log in met een ander account of vraag de beheerder om toegang.
         </p>
         <SignOutButton redirectUrl="/sign-in">
           <Button className="mt-6 w-full">Uitloggen</Button>

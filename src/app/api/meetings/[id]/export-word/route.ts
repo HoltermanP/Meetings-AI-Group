@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notesToHtml, buildNotesOnlyExportHtml } from "@/lib/notes-format";
+import { brand } from "@/lib/brand";
 
 export async function GET(
   _req: Request,
@@ -25,7 +26,7 @@ export async function GET(
   const HTMLtoDOCX = (await import("html-to-docx")).default;
   const buffer = await HTMLtoDOCX(html, "<p></p>", {
     title: meeting.title,
-    creator: "AI Meetings",
+    creator: brand.orgName ?? brand.appName,
     font: "Calibri",
     fontSize: 22,
   });

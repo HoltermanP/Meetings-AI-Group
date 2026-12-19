@@ -3,6 +3,7 @@
 import { UserButton } from "@clerk/nextjs";
 import { Bell, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { brand } from "@/lib/brand";
 
 export default function Header({
   title,
@@ -27,7 +28,7 @@ export default function Header({
           </Button>
         ) : null}
         <h1 className="truncate text-base font-semibold text-gray-900">
-          {title || "MeetingAI"}
+          {title || brand.appName}
         </h1>
       </div>
 
