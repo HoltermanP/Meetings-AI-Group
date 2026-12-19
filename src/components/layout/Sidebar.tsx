@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   ChevronRight,
-  Folder,
   Briefcase,
   Users,
   CheckSquare,
@@ -23,13 +22,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import NewProjectDialog from "@/components/project/NewProjectDialog";
-
-type FolderType = {
-  id: string;
-  name: string;
-  color: string;
-  _count: { meetings: number };
-};
 
 type ProjectType = {
   id: string;
@@ -47,18 +39,12 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeProjectId = searchParams.get("projectId");
-  const [folders, setFolders] = useState<FolderType[]>([]);
   const [projects, setProjects] = useState<ProjectType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [foldersExpanded, setFoldersExpanded] = useState(true);
   const [projectsExpanded, setProjectsExpanded] = useState(true);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/folders")
-      .then((r) => r.json())
-      .then(setFolders)
-      .catch(() => {});
     fetch("/api/projects")
       .then((r) => r.json())
       .then(setProjects)
@@ -166,66 +152,6 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                   >
                     <Plus className="h-4 w-4" />
                     Nieuw project
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Folders section */}
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={() => setFoldersExpanded(!foldersExpanded)}
-                className="flex w-full items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400 hover:text-gray-600"
-              >
-                <span>Folders</span>
-                <ChevronRight
-                  className={cn(
-                    "h-3.5 w-3.5 transition-transform",
-                    foldersExpanded && "rotate-90",
-                  )}
-                />
-              </button>
-
-              {foldersExpanded && (
-                <div className="mt-1 space-y-0.5">
-                  {folders.map((folder) => (
-                    <Link
-                      key={folder.id}
-                      href={`/meetings?folderId=${folder.id}`}
-                      onClick={() => onNavigate?.()}
-                      className={cn(
-                        "flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition-colors md:py-2",
-                        pathname.includes(folder.id)
-                          ? "bg-indigo-100 text-indigo-700"
-                          : "text-gray-600 hover:bg-gray-100",
-                      )}
-                    >
-                      <Folder
-                        className="h-4 w-4 shrink-0"
-                        style={{ color: folder.color }}
-                      />
-                      <span className="min-w-0 flex-1 truncate">{folder.name}</span>
-                      <span className="text-xs text-gray-400">{folder._count.meetings}</span>
-                    </Link>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const name = prompt("Mapnaam:");
-                      if (!name) return;
-                      await fetch("/api/folders", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ name }),
-                      });
-                      const updated = await fetch("/api/folders").then((r) => r.json());
-                      setFolders(updated);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:bg-gray-100 hover:text-gray-600 md:py-2"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Nieuwe map
                   </button>
                 </div>
               )}
