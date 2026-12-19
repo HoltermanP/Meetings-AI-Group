@@ -9,7 +9,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: meetingId } = await params;
-  const meeting = await prisma.meeting.findFirst({ where: { id: meetingId } });
+  const meeting = await prisma.meeting.findFirst({ where: { id: meetingId, userId: session.user.id } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = (await req.json().catch(() => null)) as { from?: unknown; to?: unknown } | null;

@@ -1,14 +1,18 @@
 import { auth as clerkAuth, currentUser } from "@clerk/nextjs/server";
 import type { User } from "@prisma/client";
 import { prisma } from "./prisma";
+import { isEmailAllowed } from "./access";
 
-/** Prisma-user gekoppeld aan de huidige Clerk-sessie (aanmaken of mergen op e-mail). */
+/**
+ * Prisma-user gekoppeld aan de huidige Clerk-sessie (aanmaken of mergen op e-mail).
+ * Geeft null als het e-mailadres niet op de toegangslijst staat (ALLOWED_EMAILS).
+ */
 export async function getSessionUser(): Promise<User | null> {
   const { userId } = await clerkAuth();
   if (!userId) return null;
 
-  let user = await prisma.user.findUnique({ where: { clerkId: userId } });
-  if (user) return user;
+  const user = await prisma.user.findUnique({ where: { clerkId: userId } });
+  if (user) return isEmailAllowed(user.email) ? user : null;
 
   const cu = await currentUser();
   if (!cu) return null;
@@ -17,6 +21,7 @@ export async function getSessionUser(): Promise<User | null> {
     cu.emailAddresses.find((e) => e.id === cu.primaryEmailAddressId)?.emailAddress ??
     cu.emailAddresses[0]?.emailAddress;
   if (!primaryEmail) return null;
+  if (!isEmailAllowed(primaryEmail)) return null;
 
   const existingByEmail = await prisma.user.findUnique({
     where: { email: primaryEmail },

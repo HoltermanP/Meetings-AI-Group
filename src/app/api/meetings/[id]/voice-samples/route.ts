@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isAnonymousSpeaker, matchEmployeeId } from "@/lib/speakers";
+import { isAnonymousSpeaker, matchEmployeeId, voiceProfileOwnerWhere } from "@/lib/speakers";
 
 /** ~10 s WAV 16 kHz mono = 320 KB → ~430 KB als base64. */
 const MAX_SAMPLE_CHARS = 600_000;
@@ -15,7 +15,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: meetingId } = await params;
-  const meeting = await prisma.meeting.findFirst({ where: { id: meetingId } });
+  const meeting = await prisma.meeting.findFirst({ where: { id: meetingId, userId: session.user.id } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = (await req.json().catch(() => null)) as
@@ -37,7 +37,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const existing = await prisma.voiceProfile.findFirst({
     where: anonymous
       ? { meetingId, isAnonymous: true, name }
-      : { isAnonymous: false, name: { equals: name, mode: "insensitive" } },
+      : { isAnonymous: false, name: { equals: name, mode: "insensitive" }, ...voiceProfileOwnerWhere(session.user.id) },
     select: { id: true },
   });
   if (existing) return NextResponse.json({ id: existing.id, created: false });

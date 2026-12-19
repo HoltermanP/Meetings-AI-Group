@@ -20,7 +20,7 @@ async function authorize(params: Promise<{ id: string }>) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
   const { id } = await params;
-  const meeting = await prisma.meeting.findFirst({ where: { id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
   if (!meeting) {
     return { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
   }

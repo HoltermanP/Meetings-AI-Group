@@ -29,6 +29,7 @@ export async function GET(req: Request) {
   const minimal = searchParams.get("minimal") === "true";
 
   const where = {
+    userId: session.user.id,
     ...(folderId ? { folderId } : {}),
     ...(projectId ? { projectId } : {}),
     ...(status ? { status } : {}),
@@ -99,11 +100,17 @@ export async function POST(req: Request) {
     if (!proj) projectId = undefined;
   }
 
+  let folderId = data.folderId;
+  if (folderId) {
+    const folder = await prisma.folder.findFirst({ where: { id: folderId, userId: session.user.id } });
+    if (!folder) folderId = undefined;
+  }
+
   const meeting = await prisma.meeting.create({
     data: {
       title: data.title,
       platform: data.platform,
-      folderId: data.folderId,
+      folderId,
       projectId: projectId ?? undefined,
       templateId: templateId ?? undefined,
       userId: session.user.id,

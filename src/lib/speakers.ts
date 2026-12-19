@@ -60,6 +60,17 @@ export function mergeSpeakerTurns(segments: TranscriptSegment[]): TranscriptSegm
   return out;
 }
 
+/** Stemprofielen zijn van een gebruiker via de meeting of medewerker waaraan ze hangen. */
+export function voiceProfileOwnerWhere(userId: string) {
+  return { OR: [{ meeting: { userId } }, { employee: { userId } }] };
+}
+
+/** Eigenaarsfilter afgeleid van de meeting (voor gebruik zonder sessie, bijv. in de pipeline). */
+async function ownerWhereForMeeting(meetingId: string) {
+  const m = await prisma.meeting.findUnique({ where: { id: meetingId }, select: { userId: true } });
+  return voiceProfileOwnerWhere(m?.userId ?? "__geen_eigenaar__");
+}
+
 /**
  * Kiest maximaal 4 stemprofielen om mee te sturen, in volgorde van waarschijnlijkheid:
  * eerder in deze meeting gehoord → deelnemers van de meeting → recent gehoord.
@@ -68,6 +79,7 @@ export async function selectReferenceProfiles(
   meetingId: string,
   existingSegments: TranscriptSegment[],
 ): Promise<ReferenceProfile[]> {
+  const owner = await ownerWhereForMeeting(meetingId);
   const [participants, anonymous, named] = await Promise.all([
     prisma.participant.findMany({ where: { meetingId } }),
     prisma.voiceProfile.findMany({
@@ -77,7 +89,7 @@ export async function selectReferenceProfiles(
     }),
     // Zonder toestemming alleen bruikbaar in de meeting waarin het is opgenomen.
     prisma.voiceProfile.findMany({
-      where: { isAnonymous: false, OR: [{ consentAt: { not: null } }, { meetingId }] },
+      where: { isAnonymous: false, AND: [owner, { OR: [{ consentAt: { not: null } }, { meetingId }] }] },
       orderBy: { lastSeenAt: "desc" },
       take: 50,
       select: { id: true, name: true, isAnonymous: true, sample: true, employeeId: true },
@@ -280,7 +292,7 @@ export async function renameSpeakerInMeeting(meetingId: string, from: string, to
   if (!anonProfile || isAnonymousSpeaker(to)) return;
 
   const namedProfile = await prisma.voiceProfile.findFirst({
-    where: { isAnonymous: false, name: { equals: to, mode: "insensitive" } },
+    where: { isAnonymous: false, name: { equals: to, mode: "insensitive" }, ...(await ownerWhereForMeeting(meetingId)) },
   });
   if (namedProfile) {
     await prisma.voiceProfile.update({ where: { id: namedProfile.id }, data: { lastSeenAt: new Date() } });
@@ -372,8 +384,9 @@ export async function transcribeChunkWithSpeakers(
   const speakers = [...new Set(labeled.map((s) => s.speaker).filter(Boolean) as string[])];
   const named = speakers.filter((n) => !isAnonymousSpeaker(n));
 
+  const owner = await ownerWhereForMeeting(meetingId);
   await prisma.voiceProfile.updateMany({
-    where: { isAnonymous: false, name: { in: named } },
+    where: { isAnonymous: false, name: { in: named }, ...owner },
     data: { lastSeenAt: new Date() },
   });
   for (const name of named) await ensureParticipant(meetingId, name);
@@ -381,7 +394,10 @@ export async function transcribeChunkWithSpeakers(
   const [anonProfiles, namedProfiles] = await Promise.all([
     prisma.voiceProfile.findMany({ where: { meetingId, isAnonymous: true }, select: { name: true } }),
     prisma.voiceProfile.findMany({
-      where: { isAnonymous: false, OR: named.map((n) => ({ name: { equals: n, mode: "insensitive" as const } })) },
+      where: {
+        isAnonymous: false,
+        AND: [owner, { OR: named.map((n) => ({ name: { equals: n, mode: "insensitive" as const } })) }],
+      },
       select: { name: true },
     }),
   ]);

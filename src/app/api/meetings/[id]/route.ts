@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   const meeting = await prisma.meeting.findFirst({
-    where: { id },
+    where: { id, userId: session.user.id },
     include: {
       transcript: true,
       notes: true,
@@ -40,7 +40,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const body = await req.json();
 
-  const meeting = await prisma.meeting.findFirst({ where: { id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   let templateId = body.templateId;
@@ -78,13 +78,25 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         : null
       : undefined;
 
+  let folderIdUpdate: string | null | undefined;
+  if (body.folderId !== undefined) {
+    if (body.folderId === null || body.folderId === "") {
+      folderIdUpdate = null;
+    } else {
+      const folder = await prisma.folder.findFirst({
+        where: { id: body.folderId, userId: session.user.id },
+      });
+      folderIdUpdate = folder ? body.folderId : undefined;
+    }
+  }
+
   const updated = await prisma.meeting.update({
     where: { id },
     data: {
       ...(body.title !== undefined && { title: body.title }),
       ...(body.platform !== undefined && { platform: body.platform }),
       ...(body.status !== undefined && { status: body.status }),
-      ...(body.folderId !== undefined && { folderId: body.folderId }),
+      ...(folderIdUpdate !== undefined && { folderId: folderIdUpdate }),
       ...(projectIdUpdate !== undefined && { projectId: projectIdUpdate }),
       ...(body.startedAt !== undefined && { startedAt: body.startedAt }),
       ...(body.endedAt !== undefined && { endedAt: body.endedAt }),
@@ -157,7 +169,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
 
-  const meeting = await prisma.meeting.findFirst({ where: { id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   // Verwijder Outlook-event als dat gekoppeld is (best-effort)

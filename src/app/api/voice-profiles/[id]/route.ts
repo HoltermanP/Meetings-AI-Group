@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isAnonymousSpeaker } from "@/lib/speakers";
+import { isAnonymousSpeaker, voiceProfileOwnerWhere } from "@/lib/speakers";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
+  const owned = await prisma.voiceProfile.findFirst({
+    where: { id, ...voiceProfileOwnerWhere(session.user.id) },
+    select: { id: true },
+  });
+  if (!owned) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   const body = (await req.json().catch(() => null)) as { name?: unknown; consent?: unknown } | null;
   const data: { name?: string; consentAt?: Date | null } = {};
 
@@ -17,7 +23,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: "Ongeldige naam" }, { status: 400 });
     }
     const clash = await prisma.voiceProfile.findFirst({
-      where: { isAnonymous: false, id: { not: id }, name: { equals: name, mode: "insensitive" } },
+      where: {
+        isAnonymous: false,
+        id: { not: id },
+        name: { equals: name, mode: "insensitive" },
+        ...voiceProfileOwnerWhere(session.user.id),
+      },
     });
     if (clash) return NextResponse.json({ error: `Er is al een stemprofiel voor ${clash.name}` }, { status: 409 });
     data.name = name;
@@ -38,6 +49,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  await prisma.voiceProfile.deleteMany({ where: { id } });
+  await prisma.voiceProfile.deleteMany({ where: { id, ...voiceProfileOwnerWhere(session.user.id) } });
   return NextResponse.json({ success: true });
 }

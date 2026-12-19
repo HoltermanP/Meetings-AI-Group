@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { voiceProfileOwnerWhere } from "@/lib/speakers";
 
 /** Vaste stemprofielen (zonder audio — die haalt de pagina per profiel op). */
 export async function GET() {
@@ -8,7 +9,7 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const profiles = await prisma.voiceProfile.findMany({
-    where: { isAnonymous: false },
+    where: { isAnonymous: false, ...voiceProfileOwnerWhere(session.user.id) },
     orderBy: { name: "asc" },
     select: {
       id: true,
