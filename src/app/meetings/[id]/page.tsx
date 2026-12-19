@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Wand2, Trash2, Download, Loader2, Mic, FileText,
-  CheckSquare, MessageSquare, Edit2, Check, X, Briefcase, Calendar, Users, Video
+  CheckSquare, MessageSquare, Edit2, Check, X, Briefcase, Calendar, Users, Video, Lock
 } from "lucide-react";
 import TranscriptView from "@/components/meeting/TranscriptView";
 import ParticipantsList from "@/components/meeting/ParticipantsList";
@@ -80,6 +80,17 @@ export default function MeetingDetailPage() {
     });
     setMeeting((m: any) => ({ ...m, title }));
     setEditingTitle(false);
+  }
+
+  async function shareWithTeam() {
+    if (!window.confirm("Deze meeting delen met het team? Je collega's kunnen hem daarna zien. Dit kan niet worden teruggedraaid.")) return;
+    const res = await fetch(`/api/meetings/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visibility: "team" }),
+    });
+    if (res.ok) setMeeting((m: any) => ({ ...m, isPrivate: false }));
+    else window.alert("Delen met het team is mislukt.");
   }
 
   async function runAnalysis() {
@@ -443,6 +454,25 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
                 </Badge>
                 {pendingActions > 0 && (
                   <Badge variant="warning">{pendingActions} open taken</Badge>
+                )}
+                {meeting.isPrivate && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      title="Alleen jij ziet deze meeting"
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
+                    >
+                      <Lock className="h-3 w-3" />
+                      Privé
+                    </span>
+                    <button
+                      type="button"
+                      onClick={shareWithTeam}
+                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2 py-0.5 text-[11px] font-medium text-gray-600 transition-colors hover:border-indigo-300 hover:text-indigo-600"
+                    >
+                      <Users className="h-3 w-3" />
+                      Delen met team
+                    </button>
+                  </span>
                 )}
               </div>
               {meeting.project && (

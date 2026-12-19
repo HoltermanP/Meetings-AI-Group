@@ -27,12 +27,16 @@ function truncate(text: string, max: number): string {
 export async function loadDocumentsForMeetingAnalysis(
   meetingId: string,
   projectId: string | null,
+  ownerIds: string[],
 ): Promise<ContextDocumentForPrompt[]> {
   const docs = await prisma.contextDocument.findMany({
     where: {
       OR: [
         { meetingId },
-        ...(projectId ? [{ projectId }] : []),
+        // Projectdocumenten, maar niet uit andermans privé-meeting.
+        ...(projectId
+          ? [{ projectId, OR: [{ meetingId: null }, { meeting: { userId: { in: ownerIds } } }] }]
+          : []),
       ],
     },
     orderBy: { createdAt: "asc" },
@@ -59,11 +63,13 @@ export async function loadDocumentsForMeetingAnalysis(
 export async function loadOtherProjectMeetingsForAnalysis(
   meetingId: string,
   projectId: string,
+  ownerIds: string[],
 ): Promise<ProjectMeetingForPrompt[]> {
   const meetings = await prisma.meeting.findMany({
     where: {
       projectId,
       id: { not: meetingId },
+      userId: { in: ownerIds },
       transcript: { isNot: null },
     },
     orderBy: [{ startedAt: "desc" }, { createdAt: "desc" }],

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, contextOwnerIdsForMeeting } from "@/lib/auth";
 import { userMessageForLlmFailure } from "@/lib/llm";
 import {
   analysisStreamResponse,
@@ -18,7 +18,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { id } = await params;
-    const meeting = await loadMeetingForAnalysis(id, session.user.id);
+    const meeting = await loadMeetingForAnalysis(id, session.user.meetingOwnerIds);
 
     if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (!meeting.transcript) {
@@ -33,6 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       meeting.id,
       meeting.projectId,
       includeProjectContext,
+      await contextOwnerIdsForMeeting(meeting.userId),
     );
 
     const stream = createMeetingAnalysisStream(

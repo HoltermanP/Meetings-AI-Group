@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, isPrivateMeeting, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { findActionItemsForMeeting } from "@/lib/meeting-action-items";
 
@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   const meeting = await prisma.meeting.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, ...meetingScope(session) },
     include: {
       transcript: true,
       notes: true,
@@ -24,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const actionItems = await findActionItemsForMeeting(meeting);
-  return NextResponse.json({ ...meeting, actionItems });
+  return NextResponse.json({ ...meeting, actionItems, isPrivate: isPrivateMeeting(session, meeting.userId) });
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +34,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const body = await req.json();
 
-  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, ...meetingScope(session) } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   let templateId = body.templateId;
@@ -76,9 +76,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     }
   }
 
+  // Privé-meeting delen met het team (alleen die kant op: een teammeeting kan niet
+  // door één collega aan de anderen onttrokken worden).
+  const shareWithTeam =
+    body.visibility === "team" && isPrivateMeeting(session, meeting.userId);
+
   const updated = await prisma.meeting.update({
     where: { id },
     data: {
+      ...(shareWithTeam && { userId: session.user.id }),
       ...(body.title !== undefined && { title: body.title }),
       ...(body.platform !== undefined && { platform: body.platform }),
       ...(body.status !== undefined && { status: body.status }),
@@ -99,7 +105,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
 
-  return NextResponse.json(updated);
+  return NextResponse.json({ ...updated, isPrivate: isPrivateMeeting(session, updated.userId) });
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -108,7 +114,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
 
-  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, ...meetingScope(session) } });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   await prisma.$transaction([

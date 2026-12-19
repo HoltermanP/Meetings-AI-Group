@@ -13,7 +13,8 @@ export async function POST() {
   }
 
   const result = await prisma.meeting.updateMany({
-    where: { userId: session.user.id, status: "recording" },
+    // Teamstand: alleen eigen privé-opnames, nooit lopende opnames van collega's.
+    where: { userId: session.user.personalId, status: "recording" },
     data: { status: "completed", endedAt: new Date() },
   });
 

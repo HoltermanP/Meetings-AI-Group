@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { renameSpeakerInMeeting, transcribeChunkWithSpeakers } from "@/lib/speakers";
 import { nextChunkPosition, rebuildTranscriptFromChunks } from "@/lib/transcript-chunks";
@@ -20,7 +20,7 @@ async function authorize(params: Promise<{ id: string }>) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
   const { id } = await params;
-  const meeting = await prisma.meeting.findFirst({ where: { id, userId: session.user.id } });
+  const meeting = await prisma.meeting.findFirst({ where: { id, ...meetingScope(session) } });
   if (!meeting) {
     return { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
   }

@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { id } = await params;
   const profile = await prisma.voiceProfile.findFirst({
-    where: { id, ...voiceProfileOwnerWhere(session.user.id) },
+    where: { id, ...voiceProfileOwnerWhere(session.user.meetingOwnerIds) },
     select: { sample: true },
   });
   if (!profile) return NextResponse.json({ error: "Not found" }, { status: 404 });

@@ -2,6 +2,7 @@ import { auth as clerkAuth, currentUser } from "@clerk/nextjs/server";
 import type { User } from "@prisma/client";
 import { prisma } from "./prisma";
 import { isEmailAllowed } from "./access";
+import { isTeamMode } from "./workspace";
 import { cache } from "react";
 import { Prisma } from "@prisma/client";
 
@@ -73,7 +74,12 @@ async function resolveSessionUser(): Promise<User | null> {
 
 export type AppSession = {
   user: {
+    /** Eigenaar van gedeelde data (projecten, medewerkers, templates, teammeetings). */
     id: string;
+    /** De ingelogde persoon zelf; eigenaar van diens privé-meetings (teamstand). */
+    personalId: string;
+    /** Meetings die deze gebruiker mag zien: team + eigen privé (persoonlijk: alleen eigen). */
+    meetingOwnerIds: string[];
     email: string;
     name: string | null;
     image: string | null;
@@ -87,11 +93,11 @@ export type AppSession = {
  * eigen account (naam/e-mail blijven persoonlijk). Gebruik dit alleen in een eigen
  * installatie met eigen database en een toegangslijst (ALLOWED_EMAILS).
  */
-export const isTeamMode = process.env.WORKSPACE_MODE === "team";
+export { isTeamMode };
 const TEAM_WORKSPACE_EMAIL = "werkruimte@team.local";
 
 let teamWorkspaceId: string | null = null;
-async function getTeamWorkspaceId(): Promise<string> {
+export async function getTeamWorkspaceId(): Promise<string> {
   if (teamWorkspaceId) return teamWorkspaceId;
   const upsert = () =>
     prisma.user.upsert({
@@ -112,13 +118,52 @@ async function getTeamWorkspaceId(): Promise<string> {
 export async function auth(): Promise<AppSession | null> {
   const user = await getSessionUser();
   if (!user) return null;
+  // In teamstand is het data-eigenaarschap de gedeelde werkruimte.
+  const id = isTeamMode ? await getTeamWorkspaceId() : user.id;
   return {
     user: {
-      // In teamstand is het data-eigenaarschap de gedeelde werkruimte.
-      id: isTeamMode ? await getTeamWorkspaceId() : user.id,
+      id,
+      personalId: user.id,
+      meetingOwnerIds: id === user.id ? [id] : [id, user.id],
       email: user.email,
       name: user.name,
       image: user.image,
     },
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Zichtbaarheid van meetings                                          */
+/* Teamstand: teammeeting = eigendom van de werkruimte; privé-meeting = */
+/* eigendom van de persoon zelf. Persoonlijke stand: alles is "eigen".  */
+/* ------------------------------------------------------------------ */
+
+/** Prisma-filter: meetings die de sessie mag zien. */
+export function meetingScope(session: AppSession) {
+  return { userId: { in: session.user.meetingOwnerIds } };
+}
+
+/** Prisma-filter: actiepunten die de sessie mag zien (niet die uit andermans privé-meeting). */
+export function actionItemScope(session: AppSession) {
+  return {
+    OR: [
+      { meeting: meetingScope(session) },
+      { meetingId: null, project: { userId: session.user.id } },
+    ],
+  };
+}
+
+/** Is deze meeting (eigenaar meetingUserId) een privé-meeting? */
+export function isPrivateMeeting(session: AppSession, meetingUserId: string): boolean {
+  return isTeamMode && meetingUserId !== session.user.id;
+}
+
+/**
+ * Welke meetings/profielen mogen als context dienen voor een meeting van eigenaar
+ * meetingUserId? Teammeeting: alleen team. Privé-meeting: team + die persoon.
+ */
+export async function contextOwnerIdsForMeeting(meetingUserId: string): Promise<string[]> {
+  if (!isTeamMode) return [meetingUserId];
+  const workspaceId = await getTeamWorkspaceId();
+  return meetingUserId === workspaceId ? [workspaceId] : [workspaceId, meetingUserId];
 }

@@ -9,7 +9,7 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const profiles = await prisma.voiceProfile.findMany({
-    where: { isAnonymous: false, ...voiceProfileOwnerWhere(session.user.id) },
+    where: { isAnonymous: false, ...voiceProfileOwnerWhere(session.user.meetingOwnerIds) },
     orderBy: { name: "asc" },
     select: {
       id: true,

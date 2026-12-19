@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatDateTime, formatDuration, platformIcon } from "@/lib/utils";
-import { Clock, Users, Folder, Briefcase, FileText, CheckSquare, Mic } from "lucide-react";
+import { Clock, Users, Folder, Briefcase, FileText, CheckSquare, Mic, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Meeting = {
@@ -18,6 +18,8 @@ type Meeting = {
   folder?: { id: string; name: string; color: string } | null;
   project?: { id: string; name: string; color: string } | null;
   transcript?: { id: string } | null;
+  /** Teamstand: alleen zichtbaar voor de maker. */
+  isPrivate?: boolean;
 };
 
 const statusConfig: Record<string, { label: string; dot: string }> = {
@@ -45,6 +47,15 @@ export default function MeetingCard({ meeting }: { meeting: Meeting }) {
               {meeting.title}
             </h3>
           </div>
+          {meeting.isPrivate && (
+            <span
+              title="Privé: alleen jij ziet deze meeting"
+              className="flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-800"
+            >
+              <Lock className="h-3 w-3" />
+              Privé
+            </span>
+          )}
           {/* Status pill */}
           <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-gray-100 bg-gray-50 px-2.5 py-1">
             <span className={cn("h-1.5 w-1.5 rounded-full", cfg.dot)} />

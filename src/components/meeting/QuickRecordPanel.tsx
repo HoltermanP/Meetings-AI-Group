@@ -1,10 +1,12 @@
 "use client";
 
-import { Mic, Loader2, Monitor, Play } from "lucide-react";
+import { useState } from "react";
+import { Mic, Loader2, Monitor, Play, Users, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuickRecord } from "@/lib/use-quick-record";
 import { cn } from "@/lib/utils";
 import type { CaptureMode } from "@/lib/audio-capture";
+import { isTeamMode, type MeetingVisibility } from "@/lib/workspace";
 
 type Props = {
   className?: string;
@@ -31,11 +33,46 @@ const OPTIONS: { mode: CaptureMode; label: string; desc: string; icon: typeof Mi
  * zodra de meetingpagina opent.
  */
 export default function QuickRecordPanel({ className, projectId }: Props) {
+  const [visibility, setVisibility] = useState<MeetingVisibility>("team");
   const { startRecording, openConflict, closeAndRetry, loading, error, conflict } =
-    useQuickRecord(projectId);
+    useQuickRecord(projectId, visibility);
 
   return (
     <div className={cn("space-y-3", className)}>
+      {isTeamMode && (
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="radiogroup" aria-label="Wie mag deze meeting zien?" className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+            {(
+              [
+                { value: "team", label: "Team", icon: Users },
+                { value: "private", label: "Privé", icon: Lock },
+              ] as const
+            ).map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={visibility === value}
+                disabled={loading !== null}
+                onClick={() => setVisibility(value)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  visibility === value ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100",
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-gray-500">
+            {visibility === "team"
+              ? "Je collega's zien deze meeting."
+              : "Alleen jij ziet deze meeting. Je kunt ’m later delen met het team."}
+          </span>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2">
         {OPTIONS.map(({ mode, label, desc, icon: Icon }) => (
           <button

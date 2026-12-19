@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -8,7 +8,7 @@ export async function GET() {
 
   const folders = await prisma.folder.findMany({
     where: { userId: session.user.id },
-    include: { _count: { select: { meetings: true } } },
+    include: { _count: { select: { meetings: { where: meetingScope(session) } } } },
     orderBy: { name: "asc" },
   });
 

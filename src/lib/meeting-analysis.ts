@@ -23,9 +23,9 @@ function sse(obj: object): Uint8Array {
 
 export type MeetingForAnalysis = Awaited<ReturnType<typeof loadMeetingForAnalysis>>;
 
-export async function loadMeetingForAnalysis(meetingId: string, userId: string) {
+export async function loadMeetingForAnalysis(meetingId: string, ownerIds: string[]) {
   return prisma.meeting.findFirst({
-    where: { id: meetingId, userId },
+    where: { id: meetingId, userId: { in: ownerIds } },
     include: {
       transcript: true,
       notes: true,
@@ -59,12 +59,14 @@ export async function buildAnalysisExtraContext(
   meetingId: string,
   projectId: string | null,
   includeProjectContext: boolean,
+  /** Eigenaars waarvan context mag meekomen (zie contextOwnerIdsForMeeting). */
+  contextOwnerIds: string[],
 ): Promise<string> {
-  const docs = await loadDocumentsForMeetingAnalysis(meetingId, projectId);
+  const docs = await loadDocumentsForMeetingAnalysis(meetingId, projectId, contextOwnerIds);
   let extra = formatDocumentsForPrompt(docs);
 
   if (includeProjectContext && projectId) {
-    const otherMeetings = await loadOtherProjectMeetingsForAnalysis(meetingId, projectId);
+    const otherMeetings = await loadOtherProjectMeetingsForAnalysis(meetingId, projectId, contextOwnerIds);
     extra += formatProjectMeetingsForPrompt(otherMeetings);
   }
 

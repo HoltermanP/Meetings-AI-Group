@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { chatWithTranscript } from "@/lib/openai";
 import { userMessageForLlmFailure } from "@/lib/llm";
@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { message } = await req.json();
 
     const meeting = await prisma.meeting.findFirst({
-      where: { id, userId: session.user.id },
+      where: { id, ...meetingScope(session) },
       include: {
         transcript: true,
         notes: true,

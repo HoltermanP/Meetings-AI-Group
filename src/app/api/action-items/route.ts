@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, actionItemScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(req: Request) {
@@ -12,10 +12,7 @@ export async function GET(req: Request) {
   const items = await prisma.actionItem.findMany({
     where: {
       ...(onlyOpen && { completed: false }),
-      OR: [
-        { meeting: { userId: session.user.id } },
-        { project: { userId: session.user.id } },
-      ],
+      ...actionItemScope(session),
     },
     include: {
       meeting: { select: { id: true, title: true } },
@@ -39,10 +36,7 @@ export async function DELETE(req: Request) {
   const item = await prisma.actionItem.findFirst({
     where: {
       id: itemId,
-      OR: [
-        { meeting: { userId: session.user.id } },
-        { project: { userId: session.user.id } },
-      ],
+      ...actionItemScope(session),
     },
   });
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -60,10 +54,7 @@ export async function PUT(req: Request) {
   const item = await prisma.actionItem.findFirst({
     where: {
       id: itemId,
-      OR: [
-        { meeting: { userId: session.user.id } },
-        { project: { userId: session.user.id } },
-      ],
+      ...actionItemScope(session),
     },
   });
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });

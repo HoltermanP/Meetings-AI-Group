@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id: meetingId } = await params;
 
   const meeting = await prisma.meeting.findFirst({
-    where: { id: meetingId, userId: session.user.id },
+    where: { id: meetingId, ...meetingScope(session) },
   });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -47,7 +47,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { participantId } = await req.json();
 
   const meeting = await prisma.meeting.findFirst({
-    where: { id: meetingId, userId: session.user.id },
+    where: { id: meetingId, ...meetingScope(session) },
   });
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 

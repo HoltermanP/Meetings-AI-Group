@@ -9,9 +9,9 @@ import {
 } from "@/lib/document-extract";
 import { removeContextDocument, writeContextDocument } from "@/lib/uploads";
 
-async function getOwnedMeeting(meetingId: string, userId: string) {
+async function getOwnedMeeting(meetingId: string, ownerIds: string[]) {
   return prisma.meeting.findFirst({
-    where: { id: meetingId, userId },
+    where: { id: meetingId, userId: { in: ownerIds } },
     select: { id: true, projectId: true },
   });
 }
@@ -26,7 +26,7 @@ export async function GET(
   }
 
   const { id } = await params;
-  const meeting = await getOwnedMeeting(id, session.user.id);
+  const meeting = await getOwnedMeeting(id, session.user.meetingOwnerIds);
   if (!meeting) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -63,7 +63,7 @@ export async function POST(
   }
 
   const { id } = await params;
-  const meeting = await getOwnedMeeting(id, session.user.id);
+  const meeting = await getOwnedMeeting(id, session.user.meetingOwnerIds);
   if (!meeting) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -154,7 +154,7 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const meeting = await getOwnedMeeting(id, session.user.id);
+  const meeting = await getOwnedMeeting(id, session.user.meetingOwnerIds);
   if (!meeting) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

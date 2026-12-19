@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const items = await prisma.actionItem.findMany({
-    where: { projectId },
+    where: { projectId, OR: [{ meetingId: null }, { meeting: meetingScope(session) }] },
     orderBy: { createdAt: "asc" },
   });
   return NextResponse.json(items);
@@ -60,6 +60,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     where: {
       id: body.itemId,
       projectId: projectId,
+      OR: [{ meetingId: null }, { meeting: meetingScope(session) }],
     },
   });
   if (!item) return NextResponse.json({ error: "Action item not found" }, { status: 404 });
@@ -106,6 +107,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     where: {
       id: itemId,
       projectId: projectId,
+      OR: [{ meetingId: null }, { meeting: meetingScope(session) }],
     },
   });
   if (!item) return NextResponse.json({ error: "Action item not found" }, { status: 404 });

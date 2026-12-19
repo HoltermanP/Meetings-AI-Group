@@ -1,6 +1,7 @@
 import { toFile } from "openai";
 import type { VoiceProfile } from "@prisma/client";
 import { openai, transcribeAudio } from "@/lib/openai";
+import { contextOwnerIdsForMeeting } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { chatCompletion } from "@/lib/llm";
 import { buildTranscriptContent, parseSegments, renameSpeakerInChunks } from "@/lib/transcript-chunks";
@@ -61,14 +62,17 @@ export function mergeSpeakerTurns(segments: TranscriptSegment[]): TranscriptSegm
 }
 
 /** Stemprofielen zijn van een gebruiker via de meeting of medewerker waaraan ze hangen. */
-export function voiceProfileOwnerWhere(userId: string) {
-  return { OR: [{ meeting: { userId } }, { employee: { userId } }] };
+export function voiceProfileOwnerWhere(owner: string | string[]) {
+  const ids = Array.isArray(owner) ? owner : [owner];
+  return { OR: [{ meeting: { userId: { in: ids } } }, { employee: { userId: { in: ids } } }] };
 }
 
 /** Eigenaarsfilter afgeleid van de meeting (voor gebruik zonder sessie, bijv. in de pipeline). */
 async function ownerWhereForMeeting(meetingId: string) {
   const m = await prisma.meeting.findUnique({ where: { id: meetingId }, select: { userId: true } });
-  return voiceProfileOwnerWhere(m?.userId ?? "__geen_eigenaar__");
+  if (!m) return voiceProfileOwnerWhere("__geen_eigenaar__");
+  // Teamstand: teammeeting → teamprofielen; privé-meeting → team + eigen profielen.
+  return voiceProfileOwnerWhere(await contextOwnerIdsForMeeting(m.userId));
 }
 
 /**

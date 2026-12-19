@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, actionItemScope, isPrivateMeeting, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import MainLayout from "@/components/layout/MainLayout";
 import MeetingCard from "@/components/meeting/MeetingCard";
@@ -12,11 +12,9 @@ export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/sign-in");
 
-  const userId = session.user.id;
-
   const [recentMeetingsRaw, stats] = await Promise.all([
     prisma.meeting.findMany({
-      where: { userId, status: { not: "scheduled" } },
+      where: { ...meetingScope(session), status: { not: "scheduled" } },
       include: {
         notes: { select: { summary: true } },
         participants: { select: { id: true, name: true } },
@@ -28,18 +26,21 @@ export default async function DashboardPage() {
       take: 6,
     }),
     Promise.all([
-      prisma.meeting.count({ where: { userId } }),
-      prisma.meeting.count({ where: { userId, status: "completed" } }),
+      prisma.meeting.count({ where: meetingScope(session) }),
+      prisma.meeting.count({ where: { ...meetingScope(session), status: "completed" } }),
       prisma.actionItem.count({
         where: {
           completed: false,
-          OR: [{ meeting: { userId } }, { project: { userId } }],
+          ...actionItemScope(session),
         },
       }),
     ]),
   ]);
 
-  const recentMeetings = await attachActionItemsToMeetings(recentMeetingsRaw);
+  const recentMeetings = (await attachActionItemsToMeetings(recentMeetingsRaw)).map((m) => ({
+    ...m,
+    isPrivate: isPrivateMeeting(session, m.userId),
+  }));
 
   const [total, completed, pendingActions] = stats;
 

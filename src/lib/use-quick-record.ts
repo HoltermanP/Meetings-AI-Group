@@ -10,6 +10,7 @@ import {
   type Capture,
   type CaptureMode,
 } from "@/lib/audio-capture";
+import { isTeamMode, type MeetingVisibility } from "@/lib/workspace";
 
 type QuickStartResponse = {
   meetingId?: string;
@@ -28,7 +29,7 @@ export type RecordConflict = { meetingId: string; title: string };
  *
  * Loopt er al een opname, dan komt die terug als `conflict`.
  */
-export function useQuickRecord(projectId?: string | null) {
+export function useQuickRecord(projectId?: string | null, visibility: MeetingVisibility = "team") {
   const router = useRouter();
   const [loading, setLoading] = useState<CaptureMode | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +52,11 @@ export function useQuickRecord(projectId?: string | null) {
         const res = await fetch("/api/record/quick-start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, ...(projectId ? { projectId } : {}) }),
+          body: JSON.stringify({
+            mode,
+            ...(projectId ? { projectId } : {}),
+            ...(isTeamMode ? { visibility } : {}),
+          }),
         });
         const data = (await res.json()) as QuickStartResponse;
 
@@ -77,7 +82,7 @@ export function useQuickRecord(projectId?: string | null) {
         setLoading(null);
       }
     },
-    [projectId, router],
+    [projectId, visibility, router],
   );
 
   const startRecording = useCallback(

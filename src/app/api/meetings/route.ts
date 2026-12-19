@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth, isTeamMode, isPrivateMeeting, meetingScope } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { attachActionItemsToMeetings } from "@/lib/meeting-action-items";
 import { z } from "zod";
@@ -10,6 +10,7 @@ const createSchema = z.object({
   folderId: z.string().optional(),
   projectId: z.string().optional(),
   templateId: z.string().optional(),
+  visibility: z.enum(["team", "private"]).optional(),
   participants: z.array(z.object({
     name: z.string(),
     email: z.string().optional(),
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
   const minimal = searchParams.get("minimal") === "true";
 
   const where = {
-    userId: session.user.id,
+    ...meetingScope(session),
     ...(folderId ? { folderId } : {}),
     ...(projectId ? { projectId } : {}),
     ...(status ? { status } : {}),
@@ -50,11 +51,12 @@ export async function GET(req: Request) {
         title: true,
         createdAt: true,
         status: true,
+        userId: true,
         project: { select: { id: true, name: true, color: true } },
       },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json(meetings);
+    return NextResponse.json(meetings.map(({ userId, ...m }) => ({ ...m, isPrivate: isPrivateMeeting(session, userId) })));
   }
 
   const meetings = await prisma.meeting.findMany({
@@ -70,7 +72,7 @@ export async function GET(req: Request) {
   });
 
   const withActions = await attachActionItemsToMeetings(meetings);
-  return NextResponse.json(withActions);
+  return NextResponse.json(withActions.map((m) => ({ ...m, isPrivate: isPrivateMeeting(session, m.userId) })));
 }
 
 export async function POST(req: Request) {
@@ -112,7 +114,8 @@ export async function POST(req: Request) {
       folderId,
       projectId: projectId ?? undefined,
       templateId: templateId ?? undefined,
-      userId: session.user.id,
+      // Teamstand: privé-meeting is eigendom van de persoon zelf, anders van de werkruimte.
+      userId: isTeamMode && data.visibility === "private" ? session.user.personalId : session.user.id,
       participants: data.participants ? {
         create: data.participants,
       } : undefined,
@@ -124,5 +127,5 @@ export async function POST(req: Request) {
     },
   });
 
-  return NextResponse.json(meeting, { status: 201 });
+  return NextResponse.json({ ...meeting, isPrivate: isPrivateMeeting(session, meeting.userId) }, { status: 201 });
 }
