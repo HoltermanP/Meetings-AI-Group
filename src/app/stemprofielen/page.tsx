@@ -89,7 +89,7 @@ export default function StemprofielenPage() {
 
   return (
     <MainLayout title="Stemprofielen">
-      <div className="mx-auto max-w-2xl p-4 sm:p-6">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
             <AudioLines className="h-5 w-5 text-indigo-600" />
@@ -121,7 +121,7 @@ export default function StemprofielenPage() {
             <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
           </div>
         ) : profiles.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 py-12 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-gray-300 bg-white/60 py-12 text-center">
             <AudioLines className="h-6 w-6 text-gray-400" />
             <p className="font-medium text-gray-700">Nog geen stemprofielen</p>
             <p className="text-sm text-gray-400">Ze verschijnen hier na de eerste opname waarin namen vallen</p>

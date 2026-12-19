@@ -86,7 +86,7 @@ export default function MedewerkersPage() {
 
   return (
     <MainLayout title="Medewerkers">
-      <div className="mx-auto max-w-2xl p-4 sm:p-6">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -168,7 +168,7 @@ export default function MedewerkersPage() {
             <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
           </div>
         ) : employees.length === 0 && !adding ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-12 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-white/60 py-12 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
               <Users className="h-6 w-6 text-gray-400" />
             </div>

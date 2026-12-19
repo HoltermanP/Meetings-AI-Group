@@ -78,7 +78,7 @@ export default function NotesEditor({ meetingId, initialContent, onSave }: Props
   if (!editor) return null;
 
   return (
-    <div className="flex flex-col rounded-xl border border-gray-200 bg-white overflow-hidden">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-card">
       {/* Toolbar */}
       <div className="flex items-center gap-1 border-b border-gray-100 p-2 flex-wrap">
         <ToolButton

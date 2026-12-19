@@ -742,7 +742,7 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
                     meetings van dit project.
                   </p>
                 )}
-                <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <div className="rounded-xl border border-gray-200/80 bg-white shadow-card p-4">
                   <ActionItemsList
                     meetingId={id}
                     items={meeting.actionItems ?? emptyActionItems}

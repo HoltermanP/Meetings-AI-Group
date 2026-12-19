@@ -13,7 +13,7 @@ export default function NoAccess({ email }: { email?: string | null }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 px-4">
-      <div className="max-w-sm rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-lg">
+      <div className="max-w-sm rounded-2xl border border-gray-200/80 bg-white p-8 text-center shadow-pop">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50">
           <Lock className="h-6 w-6 text-indigo-600" />
         </div>

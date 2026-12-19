@@ -123,7 +123,7 @@ export default function ActiesPage() {
 
   return (
     <MainLayout title="Open acties">
-      <div className="mx-auto max-w-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+      <div className="mx-auto max-w-2xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
         {/* Header */}
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100">
@@ -143,7 +143,7 @@ export default function ActiesPage() {
             <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-white/60 py-16 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-100">
               <Check className="h-6 w-6 text-green-500" />
             </div>

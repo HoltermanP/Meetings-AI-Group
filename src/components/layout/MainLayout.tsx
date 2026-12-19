@@ -15,9 +15,9 @@ export default function MainLayout({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-gray-50">
-      <aside className="relative hidden h-[100dvh] w-64 shrink-0 border-r border-gray-200 md:flex md:flex-col">
-        <Suspense fallback={<div className="h-full w-full bg-gray-50" aria-hidden />}>
+    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-[var(--background)]">
+      <aside className="relative hidden h-[100dvh] w-64 shrink-0 border-r border-gray-200/70 bg-white md:flex md:flex-col">
+        <Suspense fallback={<div className="h-full w-full bg-white" aria-hidden />}>
           <Sidebar onNavigate={() => setMobileNavOpen(false)} />
         </Suspense>
       </aside>
@@ -25,7 +25,7 @@ export default function MainLayout({
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent
           side="left"
-          className="w-[min(20rem,calc(100vw-2rem))] max-w-[85vw] border-r border-gray-200 p-0"
+          className="w-[min(20rem,calc(100vw-2rem))] max-w-[85vw] border-r border-gray-200/70 p-0"
         >
           <Suspense fallback={<div className="h-full w-full bg-gray-50" aria-hidden />}>
             <Sidebar onNavigate={() => setMobileNavOpen(false)} />

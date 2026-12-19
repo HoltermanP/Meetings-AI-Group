@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mic, Loader2, Monitor, Play, Users, Lock } from "lucide-react";
+import { Mic, Loader2, Monitor, Play, Users, Lock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuickRecord } from "@/lib/use-quick-record";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export default function QuickRecordPanel({ className, projectId }: Props) {
     <div className={cn("space-y-3", className)}>
       {isTeamMode && (
         <div className="flex flex-wrap items-center gap-3">
-          <div role="radiogroup" aria-label="Wie mag deze meeting zien?" className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+          <div role="radiogroup" aria-label="Wie mag deze meeting zien?" className="inline-flex rounded-xl bg-gray-100/80 p-1">
             {(
               [
                 { value: "team", label: "Team", icon: Users },
@@ -56,8 +56,8 @@ export default function QuickRecordPanel({ className, projectId }: Props) {
                 disabled={loading !== null}
                 onClick={() => setVisibility(value)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  visibility === value ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100",
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all",
+                  visibility === value ? "bg-white text-gray-900 shadow-card" : "text-gray-500 hover:text-gray-800",
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -81,28 +81,29 @@ export default function QuickRecordPanel({ className, projectId }: Props) {
             onClick={() => startRecording(mode)}
             disabled={loading !== null}
             className={cn(
-              "group flex items-start gap-4 rounded-2xl border-2 bg-white p-5 text-left transition-all",
-              "border-gray-200 hover:border-indigo-400 hover:shadow-md disabled:cursor-wait disabled:opacity-70",
-              loading === mode && "border-indigo-500",
+              "group relative flex items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 text-left shadow-card transition-all duration-200",
+              "hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-card-hover disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0",
+              loading === mode && "border-indigo-300 ring-4 ring-indigo-500/10",
             )}
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500 text-white shadow-sm transition-transform group-hover:scale-105">
-              {loading === mode ? <Loader2 className="h-6 w-6 animate-spin" /> : <Icon className="h-6 w-6" />}
+            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-md shadow-red-500/25 transition-transform duration-200 group-hover:scale-105">
+              {loading === mode ? <Loader2 className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />}
             </span>
-            <span className="min-w-0">
-              <span className="block text-base font-semibold text-gray-900">{label}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-gray-900">{label}</span>
               <span className="mt-0.5 block text-sm leading-snug text-gray-500">{desc}</span>
             </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-gray-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
           </button>
         ))}
       </div>
 
       {error && (
-        <p className="whitespace-pre-wrap rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="whitespace-pre-wrap rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>
       )}
 
       {conflict && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
           <p className="font-medium text-amber-800">Er loopt al een opname: “{conflict.title}”.</p>
           <p className="mt-0.5 text-xs text-amber-700">Hervat die opname, of sluit ’m af om een nieuwe te starten.</p>
           <div className="mt-2 flex flex-wrap gap-2">

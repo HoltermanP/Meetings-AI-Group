@@ -108,7 +108,7 @@ export default function ContextDocumentsPanel({
       : "Documenten op meetingniveau worden alleen bij analyses van deze meeting meegenomen. Projectdocumenten tellen ook mee.";
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
+    <div className="rounded-xl border border-gray-200/80 bg-white shadow-card p-4 space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">

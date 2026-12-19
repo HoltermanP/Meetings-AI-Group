@@ -168,7 +168,7 @@ export default function ProjectDetailPage() {
 
   return (
     <MainLayout title={project.name}>
-      <div className="mx-auto max-w-4xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
         {/* Header */}
         <div className="mb-6 flex items-center gap-4">
           <Link href="/" className="text-gray-500 hover:text-gray-700">
@@ -231,7 +231,7 @@ export default function ProjectDetailPage() {
           <TabsList className="mb-0 grid h-auto w-full grid-cols-3 gap-3 bg-transparent p-0">
             <TabsTrigger
               value="actions"
-              className="flex h-auto flex-col items-start rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50 data-[state=active]:shadow-none"
+              className="flex h-auto flex-col items-start rounded-xl border border-gray-200/80 bg-white p-4 text-left shadow-card transition-all hover:shadow-card-hover data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50/70 data-[state=active]:shadow-none data-[state=active]:ring-4 data-[state=active]:ring-indigo-500/10"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100">
                 <CheckSquare className="h-4 w-4 text-orange-600" />
@@ -244,7 +244,7 @@ export default function ProjectDetailPage() {
             </TabsTrigger>
             <TabsTrigger
               value="team"
-              className="flex h-auto flex-col items-start rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50 data-[state=active]:shadow-none"
+              className="flex h-auto flex-col items-start rounded-xl border border-gray-200/80 bg-white p-4 text-left shadow-card transition-all hover:shadow-card-hover data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50/70 data-[state=active]:shadow-none data-[state=active]:ring-4 data-[state=active]:ring-indigo-500/10"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100">
                 <Users className="h-4 w-4 text-indigo-600" />
@@ -254,7 +254,7 @@ export default function ProjectDetailPage() {
             </TabsTrigger>
             <TabsTrigger
               value="meetings"
-              className="flex h-auto flex-col items-start rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50 data-[state=active]:shadow-none"
+              className="flex h-auto flex-col items-start rounded-xl border border-gray-200/80 bg-white p-4 text-left shadow-card transition-all hover:shadow-card-hover data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50/70 data-[state=active]:shadow-none data-[state=active]:ring-4 data-[state=active]:ring-indigo-500/10"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-100">
                 <Mic className="h-4 w-4 text-green-600" />
@@ -282,7 +282,7 @@ export default function ProjectDetailPage() {
 
           {/* Team Tab */}
           <TabsContent value="team" className="space-y-4">
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
+            <div className="rounded-xl border border-gray-200/80 bg-white shadow-card p-5">
               {/* Current participants */}
               {participants.length === 0 ? (
                 <p className="mb-4 text-sm text-gray-400">Nog geen deelnemers toegevoegd.</p>

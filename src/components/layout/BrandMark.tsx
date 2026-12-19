@@ -25,11 +25,11 @@ export default function BrandMark() {
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
-        <Mic className="h-4 w-4 text-white" />
+    <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-md shadow-indigo-500/25 ring-1 ring-inset ring-white/20">
+        <Mic className="h-[18px] w-[18px] text-white" />
       </div>
-      <span className="truncate font-semibold text-gray-900">{brand.appName}</span>
+      <span className="truncate text-[15px] font-semibold tracking-tight text-gray-900">{brand.appName}</span>
     </div>
   );
 }

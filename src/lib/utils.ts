@@ -18,20 +18,20 @@ export function formatDuration(seconds: number): string {
 
 export function formatDate(date: Date | string): string {
   const d = new Date(date);
-  return d.toLocaleDateString("en-US", {
-    month: "short",
+  return d.toLocaleDateString("nl-NL", {
     day: "numeric",
+    month: "short",
     year: "numeric",
   });
 }
 
 export function formatDateTime(date: Date | string): string {
   const d = new Date(date);
-  return d.toLocaleDateString("en-US", {
-    month: "short",
+  return d.toLocaleString("nl-NL", {
     day: "numeric",
+    month: "short",
     year: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
   });
 }

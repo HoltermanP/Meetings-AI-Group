@@ -880,7 +880,7 @@ export default function AudioRecorder({
   }
 
   return (
-    <div className="flex flex-col gap-6 rounded-xl border border-gray-200 bg-white p-6 md:p-8">
+    <div className="flex flex-col gap-6 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-card md:p-8">
       {error && (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 whitespace-pre-wrap">{error}</div>
       )}

@@ -1,17 +1,43 @@
 @import "tailwindcss";
 
+/* Zachte schaduwen voor kaarten en panelen (shadow-card, shadow-card-hover, shadow-pop). */
+@theme {
+  --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.03);
+  --shadow-card-hover: 0 10px 24px -8px rgb(16 24 40 / 0.12), 0 2px 6px -2px rgb(16 24 40 / 0.05);
+  --shadow-pop: 0 20px 48px -12px rgb(16 24 40 / 0.22), 0 4px 12px -4px rgb(16 24 40 / 0.08);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Canvas achter de kaarten; kaarten zelf zijn wit. */
+  --background: #f5f6f8;
+  --foreground: #101828;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--color-indigo-100);
+  color: var(--color-indigo-900);
+}
+
+/* Rustige scrollbalken */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(16 24 40 / 0.15) transparent;
 }
 
 /* Prose / HTML-notities (editor + PDF-bron) */
@@ -77,7 +103,9 @@ html[data-brand="vector"] {
   --color-purple-600: #a86408;
 
   --radius-lg: 6px;
-  --background: #ffffff;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --background: #f4f8f5;
   --foreground: #0d1c1b;
 }
 
