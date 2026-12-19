@@ -2,9 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { generateMeetingNotes } from "@/lib/openai";
 import { findActionItemsForMeeting } from "@/lib/meeting-action-items";
 import { userMessageForLlmFailure } from "@/lib/llm";
-import { createPlannerTask } from "@/lib/planner";
-import { uploadToSharePoint } from "@/lib/sharepoint";
-import { notesToHtml, buildNotesOnlyExportHtml } from "@/lib/notes-format";
 import {
   DEFAULT_ANALYSIS_REPORT_TYPE,
   getAnalysisReportDefinition,
@@ -37,11 +34,6 @@ export async function loadMeetingForAnalysis(meetingId: string, userId: string) 
       project: {
         select: {
           id: true,
-          plannerPlanId: true,
-          plannerBucketId: true,
-          sharePointDriveId: true,
-          sharePointFolderPath: true,
-          teamsWebhookUrl: true,
           template: {
             select: { aiContextInstructions: true, outputFocus: true },
           },
@@ -157,7 +149,7 @@ export function createMeetingAnalysisStream(
         await prisma.actionItem.deleteMany({ where: { meetingId } });
 
         if (reportDef.extractActionItems && aiActionItems.length > 0) {
-          const created = await prisma.$transaction(
+          await prisma.$transaction(
             aiActionItems.map((item) =>
               prisma.actionItem.create({
                 data: {
@@ -171,51 +163,6 @@ export function createMeetingAnalysisStream(
             ),
           );
 
-          const project = meeting.project;
-          if (project?.plannerPlanId && project.plannerBucketId) {
-            await Promise.all(
-              created.map(async (dbItem) => {
-                const taskId = await createPlannerTask(
-                  userId,
-                  project.plannerPlanId!,
-                  project.plannerBucketId!,
-                  {
-                    title: dbItem.title,
-                    description: dbItem.description,
-                    dueDate: dbItem.dueDate,
-                  },
-                );
-                if (taskId) {
-                  await prisma.actionItem.update({
-                    where: { id: dbItem.id },
-                    data: { plannerTaskId: taskId },
-                  });
-                }
-              }),
-            );
-          }
-        }
-
-        const project = meeting.project;
-        if (project?.sharePointDriveId && notes) {
-          const folder = project.sharePointFolderPath || "Notulen";
-          const dateStr = new Date().toISOString().slice(0, 10);
-          const safeName = meeting.title.replace(/[/\\:*?"<>|]/g, "_");
-          const fileName = `${safeName}_${dateStr}.docx`;
-          const HTMLtoDOCX = (await import("html-to-docx")).default;
-          const docxBuffer = await HTMLtoDOCX(
-            buildNotesOnlyExportHtml(notesToHtml(notes)),
-            "<p></p>",
-            { title: meeting.title, creator: "AI Meetings", font: "Calibri", fontSize: 22 },
-          );
-          await uploadToSharePoint(
-            userId,
-            project.sharePointDriveId,
-            folder,
-            fileName,
-            Buffer.from(docxBuffer as Buffer),
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          ).catch((e) => console.error("[analyze] SharePoint upload fout:", e));
         }
 
         const updatedMeeting = await prisma.meeting.findUnique({

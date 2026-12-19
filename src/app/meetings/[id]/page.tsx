@@ -16,7 +16,6 @@ import {
   CheckSquare, MessageSquare, Edit2, Check, X, Briefcase, Calendar, Users, Video
 } from "lucide-react";
 import TranscriptView from "@/components/meeting/TranscriptView";
-import AgendaView, { type AgendaItem } from "@/components/meeting/AgendaView";
 import ParticipantsList from "@/components/meeting/ParticipantsList";
 import AnalysisReportSelector, {
   DEFAULT_ANALYSIS_REPORT_TYPE,
@@ -49,9 +48,6 @@ export default function MeetingDetailPage() {
   const [exportFormat, setExportFormat] = useState<"word" | "pdf">("word");
   const pdfSourceRef = useRef<HTMLDivElement>(null);
   const emptyActionItems = useMemo(() => [], []);
-  const [agendaItems, setAgendaItems] = useState<AgendaItem[]>([]);
-  /** >0 wanneer de opname automatisch moet starten (één-klik vanaf dashboard). */
-  const [recordAutoStartToken, setRecordAutoStartToken] = useState(0);
   const [reportType, setReportType] = useState<AnalysisReportType>(DEFAULT_ANALYSIS_REPORT_TYPE);
   const [lastReportLabel, setLastReportLabel] = useState<string | null>(null);
   const [includeProjectContext, setIncludeProjectContext] = useState(true);
@@ -59,18 +55,6 @@ export default function MeetingDetailPage() {
   useEffect(() => {
     loadMeeting();
   }, [id]);
-
-  // Eén-klik opname: ?record=1 in de URL → opname meteen starten.
-  // De parameter wordt daarna verwijderd zodat een refresh niet opnieuw start.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("record") === "1") {
-      setRecordAutoStartToken(1);
-      url.searchParams.delete("record");
-      window.history.replaceState(null, "", url.toString());
-    }
-  }, []);
 
   useEffect(() => {
     fetch("/api/templates")
@@ -85,9 +69,6 @@ export default function MeetingDetailPage() {
     setTitle(data.title || "");
     setRawNotes(data.notes?.rawNotes || "");
     setTemplateId(data.templateId || "");
-    if (data.agenda) {
-      try { setAgendaItems(JSON.parse(data.agenda)); } catch { /* skip */ }
-    }
     setLoading(false);
   }
 
@@ -464,14 +445,6 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
                   <Badge variant="warning">{pendingActions} open taken</Badge>
                 )}
               </div>
-              {meeting.scheduledAt && meeting.status === "scheduled" && (
-                <div className="mt-2 flex items-center gap-2 text-sm text-indigo-700">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {new Date(meeting.scheduledAt).toLocaleString("nl-NL", {
-                    weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
-                  })}
-                </div>
-              )}
               {meeting.project && (
                 <Link
                   href={`/projects/${meeting.project.id}`}
@@ -533,20 +506,6 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
                   </Button>
                 </>
               )}
-              {meeting.teamsJoinUrl && (
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
-                >
-                  <a href={meeting.teamsJoinUrl} target="_blank" rel="noopener noreferrer">
-                    <Video className="h-4 w-4" />
-                    <span className="hidden sm:inline">Teams-meeting</span>
-                    <span className="sm:hidden">Teams</span>
-                  </a>
-                </Button>
-              )}
               <Button onClick={deleteMeeting} variant="outline" size="sm" className="gap-2 text-red-600 hover:border-red-200 hover:text-red-700" title="Verwijderen">
                 <Trash2 className="h-4 w-4" />
                 <span className="hidden sm:inline">Verwijderen</span>
@@ -559,22 +518,6 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
         <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden lg:flex-row">
           {/* Main content */}
           <div className="min-w-0 flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
-            {/* Agenda */}
-            {agendaItems.length > 0 && meeting.status !== "completed" && (
-              <div>
-                <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700">
-                  <Calendar className="h-4 w-4" /> Agenda
-                </h2>
-                <div className="rounded-xl border border-gray-200 bg-white p-4">
-                  <AgendaView
-                    meetingId={id}
-                    items={agendaItems}
-                    onChange={setAgendaItems}
-                  />
-                </div>
-              </div>
-            )}
-
             {/* Participants */}
             <div>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700">
@@ -589,11 +532,8 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
 
             {/* Recording — opnamemodus wordt automatisch bepaald uit de meeting */}
             {meeting.status !== "completed" && (() => {
-              const isOnlineMeeting = Boolean(
-                meeting.teamsJoinUrl ||
-                  ["teams", "zoom", "google_meet", "webex"].includes(
-                    String(meeting.platform || "").toLowerCase(),
-                  ),
+              const isOnlineMeeting = ["online", "teams", "zoom", "google_meet", "webex"].includes(
+                String(meeting.platform || "").toLowerCase(),
               );
               return (
                 <div>
@@ -602,14 +542,10 @@ const pendingActions = meeting.actionItems?.filter((i: any) => !i.completed).len
                   </h2>
                   <AudioRecorder
                     meetingId={id}
-                    presetCaptureMode={isOnlineMeeting ? "hybrid" : "physical"}
-                    // Fysiek: opname start direct (alleen microfoon, geen venster).
-                    // Online: niet automatisch — de browser eist een klik vlak
-                    // vóór het scherm-deelvenster, dus de gebruiker klikt Start.
-                    autoStartToken={isOnlineMeeting ? 0 : recordAutoStartToken}
+                    presetCaptureMode={isOnlineMeeting ? "online" : "physical"}
                     statusHint={
                       isOnlineMeeting
-                        ? "Online meeting — je microfoon + het geluid van de call. Klik op ‘Start opname’ en kies in het venster het tabblad of scherm van het gesprek, mét ‘Geluid delen’ aangevinkt."
+                        ? "Online meeting — je microfoon + het geluid van de call. Kies in het venster het tabblad of scherm van het gesprek, mét ‘Geluid delen’ aangevinkt."
                         : "Fysieke meeting — opname via de microfoon."
                     }
                     onTranscribed={onTranscribed}

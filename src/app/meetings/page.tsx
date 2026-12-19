@@ -10,11 +10,11 @@ import {
 import { useSearchParams } from "next/navigation";
 import MainLayout from "@/components/layout/MainLayout";
 import MeetingCard from "@/components/meeting/MeetingCard";
-import NewMeetingDialog from "@/components/meeting/NewMeetingDialog";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Loader2, Mic } from "lucide-react";
+import { Search, Loader2, Mic } from "lucide-react";
 
 type MeetingRow = ComponentProps<typeof MeetingCard>["meeting"];
 
@@ -24,7 +24,6 @@ function MeetingsContent() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [status, setStatus] = useState("all");
-  const [dialogOpen, setDialogOpen] = useState(false);
 
   const folderId = searchParams.get("folderId");
   const projectId = searchParams.get("projectId");
@@ -67,12 +66,13 @@ function MeetingsContent() {
             <SelectItem value="all">Alle statussen</SelectItem>
             <SelectItem value="draft">Concept</SelectItem>
             <SelectItem value="completed">Afgerond</SelectItem>
-            <SelectItem value="scheduled">Gepland</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={() => setDialogOpen(true)} className="h-10 shrink-0 gap-2">
-          <Plus className="h-4 w-4" />
-          Nieuwe meeting
+        <Button asChild className="h-10 shrink-0 gap-2">
+          <Link href={projectId ? `/record?projectId=${projectId}` : "/record"}>
+            <Mic className="h-4 w-4" />
+            Start meeting
+          </Link>
         </Button>
       </div>
 
@@ -89,9 +89,11 @@ function MeetingsContent() {
             <p className="font-semibold text-gray-700">Geen meetings gevonden</p>
             <p className="mt-1 text-sm text-gray-400">Probeer een andere zoekopdracht of maak een nieuwe meeting aan</p>
           </div>
-          <Button onClick={() => setDialogOpen(true)} size="sm" className="gap-2">
-            <Plus className="h-4 w-4" />
-            Nieuwe meeting
+          <Button asChild size="sm" className="gap-2">
+            <Link href={projectId ? `/record?projectId=${projectId}` : "/record"}>
+              <Mic className="h-4 w-4" />
+              Start meeting
+            </Link>
           </Button>
         </div>
       ) : (
@@ -102,11 +104,6 @@ function MeetingsContent() {
         </div>
       )}
 
-      <NewMeetingDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        defaultProjectId={projectId}
-      />
     </div>
   );
 }

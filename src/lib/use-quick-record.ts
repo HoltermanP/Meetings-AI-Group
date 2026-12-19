@@ -2,6 +2,14 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  acquireCapture,
+  captureErrorMessage,
+  releaseCapture,
+  setPendingCapture,
+  type Capture,
+  type CaptureMode,
+} from "@/lib/audio-capture";
 
 type QuickStartResponse = {
   meetingId?: string;
@@ -12,81 +20,109 @@ type QuickStartResponse = {
 export type RecordConflict = { meetingId: string; title: string };
 
 /**
- * Eén-klik opname starten: roept /api/record/quick-start aan (detecteert
- * Teams-/agenda-vergadering, kiest de opnamemodus, maakt of hergebruikt een
- * meeting) en navigeert meteen naar de meeting-pagina, waar de opname
- * automatisch start (?record=1).
+ * Eén-klik opname. Volgorde is belangrijk:
+ * 1. direct in de klik toegang vragen tot microfoon (en bij online: scherm/tab-audio),
+ *    want browsers staan schermdelen alleen toe vlak na een klik;
+ * 2. meeting aanmaken via /api/record/quick-start;
+ * 3. de lopende opname doorgeven aan de meetingpagina, die meteen opneemt.
  *
- * Loopt er al een opname, dan komt die terug als `conflict`; de gebruiker kan
- * dan zelf kiezen: hervatten (openConflict) of afsluiten + nieuwe starten
- * (closeAndRetry).
+ * Loopt er al een opname, dan komt die terug als `conflict`.
  */
-export function useQuickRecord() {
+export function useQuickRecord(projectId?: string | null) {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<CaptureMode | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [conflict, setConflict] = useState<RecordConflict | null>(null);
+  const [conflict, setConflict] = useState<(RecordConflict & { mode: CaptureMode }) | null>(null);
 
-  /** Kern: quick-start aanroepen en navigeren, of een conflict tonen. */
-  const runQuickStart = useCallback(async () => {
-    const res = await fetch("/api/record/quick-start", { method: "POST" });
-    const data = (await res.json()) as QuickStartResponse;
+  const run = useCallback(
+    async (mode: CaptureMode, preAcquired?: Capture) => {
+      let capture = preAcquired;
+      if (!capture) {
+        try {
+          capture = await acquireCapture(mode);
+        } catch (err) {
+          setError(captureErrorMessage(err));
+          setLoading(null);
+          return;
+        }
+      }
 
-    // Er loopt al een opname — laat de gebruiker kiezen.
-    if (res.status === 409 && data.meetingId) {
-      setConflict({ meetingId: data.meetingId, title: data.title || "Lopende opname" });
-      setLoading(false);
-      return;
-    }
+      try {
+        const res = await fetch("/api/record/quick-start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode, ...(projectId ? { projectId } : {}) }),
+        });
+        const data = (await res.json()) as QuickStartResponse;
 
-    if (!res.ok || !data.meetingId) {
-      setError(data.error || "Opname starten mislukt");
-      setLoading(false);
-      return;
-    }
+        if (res.status === 409 && data.meetingId) {
+          releaseCapture(capture);
+          setConflict({ meetingId: data.meetingId, title: data.title || "Lopende opname", mode });
+          setLoading(null);
+          return;
+        }
+        if (!res.ok || !data.meetingId) {
+          releaseCapture(capture);
+          setError(data.error || "Opname starten mislukt");
+          setLoading(null);
+          return;
+        }
 
-    // Navigeer naar de meeting-pagina; daar start de opname automatisch.
-    // loading blijft true: de pagina navigeert weg.
-    router.push(`/meetings/${data.meetingId}?record=1`);
-  }, [router]);
+        setPendingCapture(data.meetingId, capture);
+        // loading blijft staan: de pagina navigeert weg.
+        router.push(`/meetings/${data.meetingId}`);
+      } catch {
+        releaseCapture(capture);
+        setError("Kon geen verbinding maken met de server.");
+        setLoading(null);
+      }
+    },
+    [projectId, router],
+  );
 
-  const startRecording = useCallback(async () => {
-    if (loading) return;
-    setError(null);
-    setConflict(null);
-    setLoading(true);
-    try {
-      await runQuickStart();
-    } catch {
-      setError("Kon geen verbinding maken met de server.");
-      setLoading(false);
-    }
-  }, [loading, runQuickStart]);
+  const startRecording = useCallback(
+    (mode: CaptureMode) => {
+      if (loading) return;
+      setError(null);
+      setConflict(null);
+      setLoading(mode);
+      void run(mode);
+    },
+    [loading, run],
+  );
 
   /** Open de lopende opname zonder opnieuw te starten. */
   const openConflict = useCallback(() => {
     if (conflict) router.push(`/meetings/${conflict.meetingId}`);
   }, [conflict, router]);
 
-  /** Sluit alle lopende opnames af en start meteen een nieuwe. */
+  /** Sluit lopende opnames af en start meteen een nieuwe (zelfde modus). */
   const closeAndRetry = useCallback(async () => {
-    if (loading) return;
+    if (loading || !conflict) return;
+    const mode = conflict.mode;
     setError(null);
-    setLoading(true);
+    setLoading(mode);
+    // Eerst toegang vragen (binnen de klik), dan pas afsluiten + nieuwe meeting.
+    let capture;
+    try {
+      capture = await acquireCapture(mode);
+    } catch (err) {
+      setError(captureErrorMessage(err));
+      setLoading(null);
+      return;
+    }
     try {
       const res = await fetch("/api/meetings/close-recording", { method: "POST" });
-      if (!res.ok) {
-        setError("Lopende opname afsluiten mislukt.");
-        setLoading(false);
-        return;
-      }
-      setConflict(null);
-      await runQuickStart();
+      if (!res.ok) throw new Error();
     } catch {
-      setError("Kon geen verbinding maken met de server.");
-      setLoading(false);
+      releaseCapture(capture);
+      setError("Lopende opname afsluiten mislukt.");
+      setLoading(null);
+      return;
     }
-  }, [loading, runQuickStart]);
+    setConflict(null);
+    await run(mode, capture);
+  }, [conflict, loading, run]);
 
   return { startRecording, openConflict, closeAndRetry, loading, error, conflict };
 }

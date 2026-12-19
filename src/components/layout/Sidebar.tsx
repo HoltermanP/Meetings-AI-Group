@@ -15,7 +15,6 @@ import {
   Briefcase,
   Users,
   CheckSquare,
-  SlidersHorizontal,
   AudioLines,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -261,19 +260,6 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         >
           <Settings className="h-4 w-4" />
           Instellingen
-        </Link>
-        <Link
-          href="/admin/config"
-          onClick={() => onNavigate?.()}
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors md:py-2",
-            pathname === "/admin/config"
-              ? "bg-indigo-100 text-indigo-700"
-              : "text-gray-600 hover:bg-gray-100",
-          )}
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-          Configuratie
         </Link>
       </div>
     </aside>

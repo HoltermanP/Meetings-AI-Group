@@ -50,10 +50,9 @@ export async function GET(req: Request) {
         title: true,
         createdAt: true,
         status: true,
-        scheduledAt: true,
         project: { select: { id: true, name: true, color: true } },
       },
-      orderBy: { scheduledAt: "asc" },
+      orderBy: { createdAt: "desc" },
     });
     return NextResponse.json(meetings);
   }

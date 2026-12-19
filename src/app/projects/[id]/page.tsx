@@ -10,18 +10,12 @@ import {
   Briefcase, ArrowLeft, Users, Plus, Trash2, Loader2, CalendarPlus, Calendar, Play, CheckSquare, Mic, Link2
 } from "lucide-react";
 import Link from "next/link";
-import PlanMeetingDialog from "@/components/project/PlanMeetingDialog";
 import ContextDocumentsPanel from "@/components/meeting/ContextDocumentsPanel";
 
 type Project = {
   id: string;
   name: string;
   color: string;
-  plannerPlanId: string | null;
-  plannerBucketId: string | null;
-  sharePointDriveId: string | null;
-  sharePointFolderPath: string | null;
-  teamsWebhookUrl: string | null;
 };
 
 type ActionItem = {
@@ -62,7 +56,6 @@ export default function ProjectDetailPage() {
   const [deletingParticipant, setDeletingParticipant] = useState<string | null>(null);
   const [deletingProject, setDeletingProject] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [showPlanDialog, setShowPlanDialog] = useState(false);
 
   useEffect(() => {
     loadProject();
@@ -221,49 +214,21 @@ export default function ProjectDetailPage() {
           <ContextDocumentsPanel scope="project" entityId={id} />
         </div>
 
-        {/* Plan vergadering knop */}
+        {/* Start meeting */}
         <div className="mb-4">
-          <button
-            onClick={() => setShowPlanDialog(true)}
-            className="flex items-center gap-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-600 hover:bg-indigo-100 transition-colors"
+          <Link
+            href={`/record?projectId=${id}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
           >
-            <CalendarPlus className="h-4 w-4" />
-            Vergadering plannen
-          </button>
+            <Mic className="h-4 w-4" />
+            Start meeting
+          </Link>
         </div>
-
-        {/* Geplande vergaderingen */}
-        {meetings.filter((m) => m.status === "scheduled").map((m) => (
-          <div key={m.id} className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <Calendar className="h-4 w-4 text-indigo-500" />
-                  <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Gepland</span>
-                </div>
-                <p className="font-semibold text-gray-900">{m.title}</p>
-                {m.scheduledAt && (
-                  <p className="mt-0.5 text-sm text-indigo-700">
-                    {new Date(m.scheduledAt).toLocaleString("nl-NL", {
-                      weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
-                    })}
-                  </p>
-                )}
-              </div>
-              <Link href={`/meetings/${m.id}`}>
-                <Button size="sm" className="gap-2 shrink-0">
-                  <Play className="h-3.5 w-3.5" />
-                  Openen
-                </Button>
-              </Link>
-            </div>
-          </div>
-        ))}
 
         {/* Stats als navigatietegels */}
         <Tabs defaultValue="actions" className="space-y-6" onValueChange={(v) => { if (v === "team") loadEmployees(); }}>
 
-          <TabsList className="mb-0 grid h-auto w-full grid-cols-4 gap-3 bg-transparent p-0">
+          <TabsList className="mb-0 grid h-auto w-full grid-cols-3 gap-3 bg-transparent p-0">
             <TabsTrigger
               value="actions"
               className="flex h-auto flex-col items-start rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50 data-[state=active]:shadow-none"
@@ -296,18 +261,6 @@ export default function ProjectDetailPage() {
               </div>
               <span className="mt-3 text-xs font-medium text-gray-500">Meetings</span>
               <span className="mt-0.5 text-2xl font-bold text-gray-900">{meetings.length}</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="integrations"
-              className="flex h-auto flex-col items-start rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all data-[state=active]:border-indigo-300 data-[state=active]:bg-indigo-50 data-[state=active]:shadow-none"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100">
-                <Link2 className="h-4 w-4 text-purple-600" />
-              </div>
-              <span className="mt-3 text-xs font-medium text-gray-500">Integraties</span>
-              <span className="mt-0.5 text-sm font-semibold text-gray-700">
-                {[project.plannerPlanId, project.sharePointDriveId, project.teamsWebhookUrl].filter(Boolean).length}/3
-              </span>
             </TabsTrigger>
           </TabsList>
 
@@ -440,53 +393,9 @@ export default function ProjectDetailPage() {
               )}
             </div>
           </TabsContent>
-          {/* Integraties Tab */}
-          <TabsContent value="integrations" className="space-y-4">
-            <div className="rounded-lg border border-gray-200 bg-white p-6 space-y-3">
-              <h2 className="text-lg font-semibold">Microsoft 365 koppelingen</h2>
-              <p className="text-sm text-gray-600">
-                Beheer integraties via{" "}
-                <a href="/admin/config" className="text-indigo-600 underline">
-                  Configuratie → Koppelingen per project
-                </a>.
-              </p>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${project.plannerPlanId ? "bg-green-500" : "bg-gray-300"}`} />
-                  <span className="text-gray-700">Planner</span>
-                  {project.plannerPlanId && <span className="text-xs text-gray-400">gekoppeld</span>}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${project.sharePointDriveId ? "bg-green-500" : "bg-gray-300"}`} />
-                  <span className="text-gray-700">SharePoint</span>
-                  {project.sharePointDriveId && (
-                    <span className="text-xs text-gray-400">
-                      {project.sharePointFolderPath || "Notulen"}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${project.teamsWebhookUrl ? "bg-green-500" : "bg-gray-300"}`} />
-                  <span className="text-gray-700">Teams notificaties</span>
-                  {project.teamsWebhookUrl && <span className="text-xs text-gray-400">webhook actief</span>}
-                </div>
-              </div>
-            </div>
-          </TabsContent>
         </Tabs>
       </div>
 
-      {showPlanDialog && project && (
-        <PlanMeetingDialog
-          projectId={id}
-          projectName={project.name}
-          onClose={() => setShowPlanDialog(false)}
-          onCreated={(meeting) => {
-            setMeetings((prev) => [{ id: meeting.id, title: meeting.title, createdAt: new Date().toISOString(), status: "scheduled", scheduledAt: meeting.scheduledAt }, ...prev]);
-            setShowPlanDialog(false);
-          }}
-        />
-      )}
     </MainLayout>
   );
 }

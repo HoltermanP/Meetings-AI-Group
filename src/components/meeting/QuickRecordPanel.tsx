@@ -1,95 +1,89 @@
 "use client";
 
-import { Mic, Loader2, Monitor, Users } from "lucide-react";
+import { Mic, Loader2, Monitor, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuickRecord } from "@/lib/use-quick-record";
 import { cn } from "@/lib/utils";
+import type { CaptureMode } from "@/lib/audio-capture";
 
 type Props = {
   className?: string;
+  projectId?: string | null;
 };
 
+const OPTIONS: { mode: CaptureMode; label: string; desc: string; icon: typeof Mic }[] = [
+  {
+    mode: "physical",
+    label: "Fysieke meeting",
+    desc: "Neemt op via je microfoon. Voor gesprekken in dezelfde ruimte.",
+    icon: Mic,
+  },
+  {
+    mode: "online",
+    label: "Online meeting",
+    desc: "Teams, Zoom of Meet: neemt het geluid van de call én je microfoon op.",
+    icon: Monitor,
+  },
+];
+
 /**
- * Eén-klik opname starten. Detecteert automatisch de opnamemodus en opent
- * meteen de meeting-pagina, waar de opname zelf begint.
+ * Meeting starten met één klik: kies fysiek of online, de opname loopt al
+ * zodra de meetingpagina opent.
  */
-export default function QuickRecordPanel({ className }: Props) {
+export default function QuickRecordPanel({ className, projectId }: Props) {
   const { startRecording, openConflict, closeAndRetry, loading, error, conflict } =
-    useQuickRecord();
+    useQuickRecord(projectId);
 
   return (
-    <div className={cn("flex flex-col items-center gap-6 w-full max-w-md mx-auto", className)}>
+    <div className={cn("space-y-3", className)}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {OPTIONS.map(({ mode, label, desc, icon: Icon }) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => startRecording(mode)}
+            disabled={loading !== null}
+            className={cn(
+              "group flex items-start gap-4 rounded-2xl border-2 bg-white p-5 text-left transition-all",
+              "border-gray-200 hover:border-indigo-400 hover:shadow-md disabled:cursor-wait disabled:opacity-70",
+              loading === mode && "border-indigo-500",
+            )}
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500 text-white shadow-sm transition-transform group-hover:scale-105">
+              {loading === mode ? <Loader2 className="h-6 w-6 animate-spin" /> : <Icon className="h-6 w-6" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-base font-semibold text-gray-900">{label}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-gray-500">{desc}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
       {error && (
-        <div className="w-full rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <p className="whitespace-pre-wrap rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
       )}
+
       {conflict && (
-        <div className="w-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-          <p className="font-medium text-amber-800">
-            Er loopt al een opname: “{conflict.title}”.
-          </p>
-          <p className="mt-0.5 text-xs text-amber-700">
-            Hervat die opname, of sluit ’m af om een nieuwe te starten.
-          </p>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+          <p className="font-medium text-amber-800">Er loopt al een opname: “{conflict.title}”.</p>
+          <p className="mt-0.5 text-xs text-amber-700">Hervat die opname, of sluit ’m af om een nieuwe te starten.</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={openConflict} disabled={loading}>
+            <Button size="sm" variant="outline" onClick={openConflict} disabled={loading !== null} className="gap-2">
+              <Play className="h-4 w-4" />
               Opname hervatten
             </Button>
-            <Button size="sm" onClick={closeAndRetry} disabled={loading}>
+            <Button size="sm" onClick={closeAndRetry} disabled={loading !== null}>
               {loading ? "Bezig…" : "Afsluiten & nieuwe starten"}
             </Button>
           </div>
         </div>
       )}
 
-      <div className="relative flex h-28 w-28 items-center justify-center">
-        <div className="absolute inset-0 rounded-full bg-indigo-100 animate-pulse" />
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 shadow-lg">
-          <Mic className="h-10 w-10 text-white" />
-        </div>
-      </div>
-
-      <div className="text-center space-y-2">
-        <h2 className="text-xl font-semibold text-gray-900">Opname starten</h2>
-        <p className="text-sm text-gray-500 leading-relaxed">
-          Eén klik: we openen de meeting en starten de opname. We kijken in je agenda
-          of er nu een Teams-vergadering loopt en kiezen automatisch microfoon of
-          microfoon + systeemgeluid.
-        </p>
-      </div>
-
-      <ul className="w-full text-left text-xs text-gray-600 space-y-2 rounded-xl border border-gray-100 bg-gray-50/80 px-4 py-3">
-        <li className="flex gap-2">
-          <Users className="h-4 w-4 shrink-0 text-indigo-500 mt-0.5" />
-          <span>Teams in agenda → microfoon + geluid van je scherm/tab</span>
-        </li>
-        <li className="flex gap-2">
-          <Mic className="h-4 w-4 shrink-0 text-indigo-500 mt-0.5" />
-          <span>Geen Teams nu → alleen microfoon</span>
-        </li>
-        <li className="flex gap-2">
-          <Monitor className="h-4 w-4 shrink-0 text-indigo-500 mt-0.5" />
-          <span>Naam uit agenda, anders datum/tijd, daarna AI op basis van het gesprek</span>
-        </li>
-      </ul>
-
-      <Button
-        onClick={startRecording}
-        disabled={loading}
-        size="lg"
-        className="w-full h-14 text-base gap-2 shadow-md"
-      >
-        {loading ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" />
-            Opname voorbereiden…
-          </>
-        ) : (
-          <>
-            <Mic className="h-5 w-5" />
-            Start opname
-          </>
-        )}
-      </Button>
+      <p className="text-xs text-gray-500">
+        Online: kies in het venster het tabblad of scherm van de call en zet <b>Audio delen</b> aan. De titel
+        wordt na afloop door AI bepaald.
+      </p>
     </div>
   );
 }

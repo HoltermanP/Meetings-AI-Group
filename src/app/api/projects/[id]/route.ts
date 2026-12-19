@@ -37,11 +37,6 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       ...(typeof body.name === "string" && { name: body.name.trim() }),
       ...(typeof body.color === "string" && { color: body.color }),
       ...(body.templateId !== undefined && { templateId: body.templateId || null }),
-      ...(body.plannerPlanId !== undefined && { plannerPlanId: body.plannerPlanId || null }),
-      ...(body.plannerBucketId !== undefined && { plannerBucketId: body.plannerBucketId || null }),
-      ...(body.sharePointDriveId !== undefined && { sharePointDriveId: body.sharePointDriveId || null }),
-      ...(body.sharePointFolderPath !== undefined && { sharePointFolderPath: body.sharePointFolderPath || null }),
-      ...(body.teamsWebhookUrl !== undefined && { teamsWebhookUrl: body.teamsWebhookUrl || null }),
     },
     include: { template: { select: { id: true, name: true } } },
   });

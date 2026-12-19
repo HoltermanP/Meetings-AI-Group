@@ -14,7 +14,7 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
 
-  const [recentMeetingsRaw, scheduledMeetings, projects, stats] = await Promise.all([
+  const [recentMeetingsRaw, stats] = await Promise.all([
     prisma.meeting.findMany({
       where: { userId, status: { not: "scheduled" } },
       include: {
@@ -26,16 +26,6 @@ export default async function DashboardPage() {
       },
       orderBy: { createdAt: "desc" },
       take: 6,
-    }),
-    prisma.meeting.findMany({
-      where: { userId, status: "scheduled" },
-      select: { id: true, title: true, scheduledAt: true, project: { select: { id: true, name: true, color: true } } },
-      orderBy: { scheduledAt: "asc" },
-    }),
-    prisma.project.findMany({
-      where: { userId },
-      select: { id: true, name: true, color: true },
-      orderBy: { createdAt: "desc" },
     }),
     Promise.all([
       prisma.meeting.count({ where: { userId } }),
@@ -64,9 +54,7 @@ export default async function DashboardPage() {
         </div>
 
         <DashboardClient
-          scheduledMeetings={scheduledMeetings as any}
           recentMeetings={recentMeetings as any}
-          projects={projects}
         />
       </div>
     </MainLayout>

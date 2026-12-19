@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { formatDuration } from "@/lib/utils";
 import type { AudioCaptureMode, RecordingState } from "@/types";
+import { takePendingCapture, type Capture } from "@/lib/audio-capture";
 import { cn } from "@/lib/utils";
 import { deleteSegment, listSegments, saveSegment, type StoredSegment } from "@/lib/recording-store";
 import { clipToWavDataUrl, decodeAudio } from "@/lib/audio-clip";
@@ -600,7 +601,7 @@ export default function AudioRecorder({
 
   const stopRef = useRef<() => void>(() => {});
 
-  const start = useCallback(async (mode: AudioCaptureMode) => {
+  const start = useCallback(async (mode: AudioCaptureMode, preAcquired?: Capture) => {
     setError(null);
     setUploadError(null);
     activeModeRef.current = mode;
@@ -608,7 +609,16 @@ export default function AudioRecorder({
     try {
       let recordStream: MediaStream;
 
-      if (mode === "physical") {
+      if (preAcquired) {
+        // Al verkregen bij de klik op "Start meeting" (zie use-quick-record).
+        micStreamRef.current = preAcquired.micStream;
+        displayStreamRef.current = preAcquired.displayStream;
+        audioCtxRef.current = preAcquired.audioCtx;
+        preAcquired.displayStream?.getVideoTracks().forEach((t) => {
+          t.onended = () => stopRef.current();
+        });
+        recordStream = preAcquired.recordStream;
+      } else if (mode === "physical") {
         const micStream = await navigator.mediaDevices.getUserMedia({
           audio: micAudioConstraints(),
           video: false,
@@ -707,6 +717,19 @@ export default function AudioRecorder({
       }
     }
   }, [meetingId, micAudioConstraints, scheduleNextRotate, startNewRecorder, enqueue, requestWakeLock]);
+
+  // Opname die al via "Start meeting" is gestart overnemen. Timeout: veilig bij
+  // React StrictMode (eerste mount wordt direct weer opgeruimd).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const pending = takePendingCapture(meetingId);
+      if (!pending) return;
+      const mode: AudioCaptureMode = pending.mode === "online" ? "online" : "physical";
+      setCaptureMode(mode);
+      void start(mode, pending);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [meetingId, start]);
 
   const autoStartAttemptedRef = useRef(0);
   useEffect(() => {

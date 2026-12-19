@@ -48,6 +48,8 @@ export function platformIcon(platform: string | null): string {
       return "💬";
     case "webex":
       return "🌐";
+    case "online":
+      return "💻";
     default:
       return "🎙️";
   }
@@ -65,6 +67,8 @@ export function platformLabel(platform: string | null): string {
       return "Slack";
     case "webex":
       return "Webex";
+    case "online":
+      return "Online meeting";
     default:
       return "Other";
   }
