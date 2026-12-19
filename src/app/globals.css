@@ -132,3 +132,25 @@ html[data-brand="vector"] aside > div:first-child {
 
 html[data-brand="vector"] .prose a { color: #0a8a80; }
 html[data-brand="vector"] .prose blockquote { border-left-color: #0bbcae; background: #eef6f0; }
+
+/* ------------------------------------------------------------------ */
+/* Visuele effecten: korrel, hero-animaties                            */
+/* ------------------------------------------------------------------ */
+.bg-grain {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+}
+
+@keyframes hero-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes hero-twinkle { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+.hero-bar { transform-box: fill-box; transform-origin: center; animation: hero-bar 1.8s ease-in-out infinite; }
+.hero-float { animation: hero-float 6s ease-in-out infinite; }
+.hero-float-delay { animation-delay: -3s; }
+.hero-twinkle { transform-box: fill-box; transform-origin: center; animation: hero-twinkle 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bar, .hero-float, .hero-twinkle { animation: none; }
+}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowRight, Mic } from "lucide-react";
 import MeetingCard from "@/components/meeting/MeetingCard";
-import QuickRecordPanel from "@/components/meeting/QuickRecordPanel";
 import type { ComponentProps } from "react";
 
 type Props = {
@@ -14,11 +13,6 @@ export default function DashboardClient({ recentMeetings }: Props) {
   return (
     <>
       {/* Direct starten */}
-      <section className="mb-10">
-        <h2 className="mb-3 text-[15px] font-semibold text-gray-900">Start een meeting</h2>
-        <QuickRecordPanel />
-      </section>
-
       <div className="mb-4 flex items-end justify-between gap-3">
         <h2 className="text-[15px] font-semibold text-gray-900">Recente meetings</h2>
         {recentMeetings.length > 0 && (
@@ -39,7 +33,7 @@ export default function DashboardClient({ recentMeetings }: Props) {
           </div>
           <div>
             <h3 className="font-semibold text-gray-800">Nog geen meetings</h3>
-            <p className="mt-1 text-sm text-gray-500">Kies hierboven een fysieke of online meeting om te starten</p>
+            <p className="mt-1 text-sm text-gray-500">Start hierboven een fysieke of online meeting</p>
           </div>
         </div>
       ) : (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatDateTime, formatDuration, platformIcon } from "@/lib/utils";
 import { Clock, Users, Folder, Briefcase, FileText, CheckSquare, Mic, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import CardCover from "@/components/visual/CardCover";
 
 type Meeting = {
   id: string;
@@ -38,38 +39,42 @@ export default function MeetingCard({ meeting }: { meeting: Meeting }) {
 
   return (
     <Link href={`/meetings/${meeting.id}`} className="group block">
-      <div className="flex h-full flex-col rounded-2xl border border-gray-200/80 bg-white p-5 shadow-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-gray-300/80 group-hover:shadow-card-hover">
-        {/* Top row: icon + title + status */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-start gap-2.5">
-            <span className="mt-0.5 shrink-0 text-base leading-none">{platformIcon(meeting.platform)}</span>
-            <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-gray-900 transition-colors group-hover:text-indigo-700">
-              {meeting.title}
-            </h3>
-          </div>
-          {meeting.isPrivate && (
-            <span
-              title="Privé: alleen jij ziet deze meeting"
-              className="flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-800"
-            >
-              <Lock className="h-3 w-3" />
-              Privé
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-card-hover">
+        {/* Cover met geluidsgolf in projectkleur */}
+        <div className="relative">
+          <CardCover id={meeting.id} color={meeting.project?.color} />
+          <div className="absolute right-3 top-3 flex items-center gap-1.5">
+            {meeting.isPrivate && (
+              <span
+                title="Privé: alleen jij ziet deze meeting"
+                className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-medium text-amber-800 shadow-sm backdrop-blur"
+              >
+                <Lock className="h-3 w-3" />
+                Privé
+              </span>
+            )}
+            <span className="flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gray-700 shadow-sm backdrop-blur">
+              <span className={cn("h-1.5 w-1.5 rounded-full", cfg.dot)} />
+              {cfg.label}
             </span>
-          )}
-          {/* Status pill */}
-          <div className={cn("flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1", cfg.pill)}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", cfg.dot)} />
-            <span className="text-[11px] font-medium">{cfg.label}</span>
           </div>
+          <span className="absolute -bottom-5 left-5 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg shadow-card-hover ring-4 ring-white">
+            {platformIcon(meeting.platform)}
+          </span>
         </div>
+
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-8">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-gray-900 transition-colors group-hover:text-indigo-700">
+          {meeting.title}
+        </h3>
 
         {/* Summary */}
         {meeting.notes?.summary ? (
-          <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-gray-500">
+          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-gray-500">
             {meeting.notes.summary}
           </p>
         ) : (
-          <p className="mt-3 text-[13px] italic text-gray-400">
+          <p className="mt-2 text-[13px] italic text-gray-400">
             {meeting.status === "scheduled" ? "Gepland — nog geen opname" :
              meeting.transcript ? "Notities nog niet gegenereerd" : "Nog geen transcript"}
           </p>
@@ -132,6 +137,7 @@ export default function MeetingCard({ meeting }: { meeting: Meeting }) {
               </span>
             )}
           </div>
+        </div>
         </div>
       </div>
     </Link>
