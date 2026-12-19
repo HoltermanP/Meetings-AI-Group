@@ -168,7 +168,7 @@ export default function ProjectDetailPage() {
 
   return (
     <MainLayout title={project.name}>
-      <div className="mx-auto max-w-4xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-6xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
         {/* Header */}
         <div className="mb-6 flex items-center gap-4">
           <Link href="/" className="text-gray-500 hover:text-gray-700">

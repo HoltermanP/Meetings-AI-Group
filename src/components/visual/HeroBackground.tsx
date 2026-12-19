@@ -1,4 +1,4 @@
-/** Achtergrondlagen voor een gekleurde hero: kleurverloop, rasterpatroon en korrel. Volgt de huisstijl-variabelen. */
+/** Rustige achtergrond voor een lichte kop: zachte tint en een fijn stippenpatroon. Volgt de huisstijl-variabelen. */
 export default function HeroBackground() {
   return (
     <>
@@ -6,21 +6,18 @@ export default function HeroBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 90% at 0% 0%, color-mix(in oklab, var(--color-violet-500) 85%, transparent) 0%, transparent 60%)," +
-            "radial-gradient(ellipse 60% 80% at 100% 100%, color-mix(in oklab, var(--color-indigo-400) 70%, transparent) 0%, transparent 60%)," +
-            "linear-gradient(135deg, var(--color-indigo-600) 0%, var(--color-indigo-800) 100%)",
+            "radial-gradient(ellipse 60% 100% at 100% 0%, color-mix(in oklab, var(--color-indigo-50) 90%, transparent) 0%, transparent 70%), #fff",
         }}
       />
       <div
-        className="absolute inset-0 opacity-[0.07]"
+        className="absolute inset-0 opacity-60"
         style={{
-          backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-          maskImage: "radial-gradient(ellipse at 70% 40%, #000 20%, transparent 70%)",
-          WebkitMaskImage: "radial-gradient(ellipse at 70% 40%, #000 20%, transparent 70%)",
+          backgroundImage: "radial-gradient(var(--color-gray-200) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+          maskImage: "radial-gradient(ellipse 50% 90% at 85% 50%, #000 10%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse 50% 90% at 85% 50%, #000 10%, transparent 75%)",
         }}
       />
-      <div className="bg-grain absolute inset-0" />
     </>
   );
 }

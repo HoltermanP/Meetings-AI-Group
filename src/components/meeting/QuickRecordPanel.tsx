@@ -11,8 +11,6 @@ import { isTeamMode, type MeetingVisibility } from "@/lib/workspace";
 type Props = {
   className?: string;
   projectId?: string | null;
-  /** "hero": glasstijl voor op een gekleurde achtergrond (dashboard). */
-  variant?: "default" | "hero";
 };
 
 const OPTIONS: { mode: CaptureMode; label: string; desc: string; icon: typeof Mic }[] = [
@@ -34,8 +32,7 @@ const OPTIONS: { mode: CaptureMode; label: string; desc: string; icon: typeof Mi
  * Meeting starten met één klik: kies fysiek of online, de opname loopt al
  * zodra de meetingpagina opent.
  */
-export default function QuickRecordPanel({ className, projectId, variant = "default" }: Props) {
-  const hero = variant === "hero";
+export default function QuickRecordPanel({ className, projectId }: Props) {
   const [visibility, setVisibility] = useState<MeetingVisibility>("team");
   const { startRecording, openConflict, closeAndRetry, loading, error, conflict } =
     useQuickRecord(projectId, visibility);
@@ -44,7 +41,7 @@ export default function QuickRecordPanel({ className, projectId, variant = "defa
     <div className={cn("space-y-3", className)}>
       {isTeamMode && (
         <div className="flex flex-wrap items-center gap-3">
-          <div role="radiogroup" aria-label="Wie mag deze meeting zien?" className={cn("inline-flex rounded-xl p-1", hero ? "bg-white/10 ring-1 ring-inset ring-white/15" : "bg-gray-100/80")}>
+          <div role="radiogroup" aria-label="Wie mag deze meeting zien?" className="inline-flex rounded-xl bg-gray-100/80 p-1">
             {(
               [
                 { value: "team", label: "Team", icon: Users },
@@ -60,11 +57,7 @@ export default function QuickRecordPanel({ className, projectId, variant = "defa
                 onClick={() => setVisibility(value)}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all",
-                  visibility === value
-                    ? "bg-white text-gray-900 shadow-card"
-                    : hero
-                      ? "text-white/75 hover:text-white"
-                      : "text-gray-500 hover:text-gray-800",
+                  visibility === value ? "bg-white text-gray-900 shadow-card" : "text-gray-500 hover:text-gray-800",
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -72,7 +65,7 @@ export default function QuickRecordPanel({ className, projectId, variant = "defa
               </button>
             ))}
           </div>
-          <span className={cn("text-xs", hero ? "text-white/70" : "text-gray-500")}>
+          <span className="text-xs text-gray-500">
             {visibility === "team"
               ? "Je collega's zien deze meeting."
               : "Alleen jij ziet deze meeting. Je kunt ’m later delen met het team."}
@@ -88,27 +81,21 @@ export default function QuickRecordPanel({ className, projectId, variant = "defa
             onClick={() => startRecording(mode)}
             disabled={loading !== null}
             className={cn(
-              "group relative flex items-center gap-4 rounded-2xl border p-5 text-left transition-all duration-200",
-              "hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0",
-              hero
-                ? "border-white/15 bg-white/10 text-white backdrop-blur-md hover:border-white/30 hover:bg-white/[0.16]"
-                : "border-gray-200/80 bg-white shadow-card hover:border-indigo-200 hover:shadow-card-hover",
-              loading === mode && (hero ? "border-white/40 bg-white/20" : "border-indigo-300 ring-4 ring-indigo-500/10"),
+              "group relative flex items-center gap-4 rounded-xl border border-gray-200/80 bg-white p-4 text-left shadow-card transition-all duration-200",
+              "hover:border-indigo-200 hover:shadow-card-hover disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0",
+              loading === mode && "border-indigo-300 ring-4 ring-indigo-500/10",
             )}
           >
-            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-md shadow-red-500/25 transition-transform duration-200 group-hover:scale-105">
+            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-gray-700 ring-1 ring-inset ring-gray-200 transition-colors duration-200 group-hover:bg-indigo-50 group-hover:text-indigo-600 group-hover:ring-indigo-100">
               {loading === mode ? <Loader2 className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />}
+              {/* Opname-indicator */}
+              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={cn("block text-[15px] font-semibold", hero ? "text-white" : "text-gray-900")}>{label}</span>
-              <span className={cn("mt-0.5 block text-sm leading-snug", hero ? "text-white/70" : "text-gray-500")}>{desc}</span>
+              <span className="block text-[15px] font-semibold text-gray-900">{label}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-gray-500">{desc}</span>
             </span>
-            <ArrowRight
-              className={cn(
-                "h-4 w-4 shrink-0 transition-all duration-200 group-hover:translate-x-0.5",
-                hero ? "text-white/50 group-hover:text-white" : "text-gray-300 group-hover:text-indigo-500",
-              )}
-            />
+            <ArrowRight className="h-4 w-4 shrink-0 text-gray-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
           </button>
         ))}
       </div>
@@ -133,7 +120,7 @@ export default function QuickRecordPanel({ className, projectId, variant = "defa
         </div>
       )}
 
-      <p className={cn("text-xs", hero ? "text-white/60 [&_b]:text-white/90" : "text-gray-500")}>
+      <p className="text-xs text-gray-500">
         Online: kies in het venster het tabblad of scherm van de call en zet <b>Audio delen</b> aan. De titel
         wordt na afloop door AI bepaald.
       </p>

@@ -1,102 +1,70 @@
 /**
- * Illustratie voor de dashboard-hero: opname (golf rond een microfoon) → transcript → notities.
- * Puur SVG; kleuren via currentColor/wit zodat het op elke huisstijl-achtergrond werkt.
+ * Ingetogen illustratie: opname (golf rond een microfoon) → transcript → acties.
+ * Lichte tinten via de huisstijl-variabelen, bedoeld voor een witte/lichte achtergrond.
  */
-const BARS = [44, 30, 52, 26, 38, 18, 28, 12, 16, 8];
+const BARS = [30, 22, 36, 18, 26, 14, 20, 10, 12, 6];
 
 export default function HeroArt({ className }: { className?: string }) {
   const cx = 180;
-  const cy = 132;
+  const cy = 120;
+  const line = "var(--color-gray-200)";
   return (
-    <svg viewBox="0 0 360 264" className={className} aria-hidden="true" fill="none">
-      <defs>
-        <radialGradient id="ha-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="ha-bar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.35" />
-        </linearGradient>
-        <linearGradient id="ha-card" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.08" />
-        </linearGradient>
-      </defs>
-
+    <svg viewBox="0 0 360 240" className={className} aria-hidden="true" fill="none">
       {/* Ringen */}
-      {[118, 92, 66].map((r, i) => (
-        <circle key={r} cx={cx} cy={cy} r={r} stroke="#fff" strokeOpacity={0.07 + i * 0.04} strokeWidth="1" />
+      {[100, 76, 52].map((r) => (
+        <circle key={r} cx={cx} cy={cy} r={r} stroke={line} strokeWidth="1" />
       ))}
-      <circle cx={cx} cy={cy} r="80" fill="url(#ha-glow)" />
 
-      {/* Geluidsgolf links en rechts van de microfoon (gespiegeld) */}
+      {/* Geluidsgolf (gespiegeld) */}
       {[-1, 1].flatMap((side) =>
         BARS.map((h, i) => (
           <rect
             key={`${side}-${i}`}
-            x={cx + side * (46 + i * 9) - 2.5}
+            x={cx + side * (40 + i * 8) - 2}
             y={cy - h / 2}
-            width="5"
+            width="4"
             height={h}
-            rx="2.5"
-            fill="url(#ha-bar)"
-            fillOpacity={1 - i * 0.07}
+            rx="2"
+            fill="var(--color-indigo-400)"
+            fillOpacity={0.55 - i * 0.045}
             className="hero-bar"
-            style={{ animationDelay: `${((i + (side === 1 ? 3 : 0)) % 6) * 0.15}s` }}
+            style={{ animationDelay: `${((i + (side === 1 ? 3 : 0)) % 6) * 0.2}s` }}
           />
         )),
       )}
 
-      {/* Microfoon-orb */}
-      <circle cx={cx} cy={cy} r="34" fill="#fff" fillOpacity="0.14" />
-      <circle cx={cx} cy={cy} r="24" fill="#fff" />
-      <g transform={`translate(${cx - 9} ${cy - 12})`} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="5" y="0" width="8" height="14" rx="4" />
-        <path d="M1 10a8 8 0 0 0 16 0" />
-        <path d="M9 18v5" />
+      {/* Microfoon */}
+      <circle cx={cx} cy={cy} r="28" fill="var(--color-indigo-50)" />
+      <circle cx={cx} cy={cy} r="20" fill="var(--color-indigo-600)" />
+      <g transform={`translate(${cx - 8} ${cy - 11})`} stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4.5" y="0" width="7" height="12.5" rx="3.5" />
+        <path d="M1 9a7 7 0 0 0 14 0" />
+        <path d="M8 16v4.5" />
       </g>
 
       {/* Transcript-kaart */}
       <g className="hero-float">
-        <rect x="236" y="20" width="112" height="70" rx="14" fill="url(#ha-card)" stroke="#fff" strokeOpacity="0.25" />
-        <circle cx="252" cy="38" r="6" fill="#fff" fillOpacity="0.85" />
-        <rect x="264" y="34" width="44" height="4" rx="2" fill="#fff" fillOpacity="0.8" />
-        <rect x="264" y="41" width="28" height="3" rx="1.5" fill="#fff" fillOpacity="0.4" />
-        <rect x="248" y="54" width="88" height="4" rx="2" fill="#fff" fillOpacity="0.55" />
-        <rect x="248" y="63" width="72" height="4" rx="2" fill="#fff" fillOpacity="0.4" />
-        <rect x="248" y="72" width="80" height="4" rx="2" fill="#fff" fillOpacity="0.3" />
+        <rect x="240" y="22" width="104" height="62" rx="12" fill="#fff" stroke={line} />
+        <circle cx="255" cy="38" r="5" fill="var(--color-indigo-200)" />
+        <rect x="265" y="35" width="40" height="3.5" rx="1.75" fill="var(--color-gray-300)" />
+        <rect x="252" y="51" width="80" height="3.5" rx="1.75" fill={line} />
+        <rect x="252" y="60" width="64" height="3.5" rx="1.75" fill={line} />
+        <rect x="252" y="69" width="72" height="3.5" rx="1.75" fill={line} />
       </g>
 
-      {/* Notities / acties-kaart */}
+      {/* Acties-kaart */}
       <g className="hero-float hero-float-delay">
-        <rect x="14" y="170" width="122" height="78" rx="14" fill="url(#ha-card)" stroke="#fff" strokeOpacity="0.25" />
+        <rect x="16" y="158" width="112" height="66" rx="12" fill="#fff" stroke={line} />
         {[0, 1, 2].map((r) => (
-          <g key={r} transform={`translate(28 ${188 + r * 19})`}>
-            <circle cx="5" cy="5" r="6" fill="#fff" fillOpacity={r < 2 ? 0.95 : 0.25} />
+          <g key={r} transform={`translate(29 ${172 + r * 16})`}>
+            <circle cx="4.5" cy="4.5" r="5" fill={r < 2 ? "var(--color-emerald-500)" : line} />
             {r < 2 && (
-              <path d="M2.4 5.2l1.8 1.8 3.6-3.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M2.3 4.7l1.5 1.5 3-3.2" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
             )}
-            <rect x="18" y="3" width={r === 1 ? 58 : 76} height="4" rx="2" fill="#fff" fillOpacity={r < 2 ? 0.7 : 0.35} />
+            <rect x="15" y="2.75" width={r === 1 ? 52 : 68} height="3.5" rx="1.75" fill={r < 2 ? "var(--color-gray-300)" : line} />
           </g>
         ))}
       </g>
-
-      {/* AI-sparkles */}
-      {[
-        [300, 128, 9],
-        [62, 74, 7],
-        [322, 214, 6],
-      ].map(([x, y, s], i) => (
-        <path
-          key={i}
-          d={`M${x} ${y - s}C${x + s * 0.15} ${y - s * 0.15} ${x + s * 0.15} ${y - s * 0.15} ${x + s} ${y}C${x + s * 0.15} ${y + s * 0.15} ${x + s * 0.15} ${y + s * 0.15} ${x} ${y + s}C${x - s * 0.15} ${y + s * 0.15} ${x - s * 0.15} ${y + s * 0.15} ${x - s} ${y}C${x - s * 0.15} ${y - s * 0.15} ${x - s * 0.15} ${y - s * 0.15} ${x} ${y - s}Z`}
-          fill="#fff"
-          fillOpacity={0.9 - i * 0.2}
-          className="hero-twinkle"
-          style={{ animationDelay: `${i * 0.7}s` }}
-        />
-      ))}
     </svg>
   );
 }

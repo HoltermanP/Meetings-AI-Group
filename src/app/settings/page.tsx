@@ -236,7 +236,7 @@ export default function SettingsPage() {
 
   return (
     <MainLayout title="Instellingen">
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

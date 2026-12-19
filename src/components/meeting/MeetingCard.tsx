@@ -39,7 +39,7 @@ export default function MeetingCard({ meeting }: { meeting: Meeting }) {
 
   return (
     <Link href={`/meetings/${meeting.id}`} className="group block">
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-card-hover">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-card transition-all duration-200 group-hover:border-gray-300 group-hover:shadow-card-hover">
         {/* Cover met geluidsgolf in projectkleur */}
         <div className="relative">
           <CardCover id={meeting.id} color={meeting.project?.color} />
@@ -47,23 +47,23 @@ export default function MeetingCard({ meeting }: { meeting: Meeting }) {
             {meeting.isPrivate && (
               <span
                 title="Privé: alleen jij ziet deze meeting"
-                className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-medium text-amber-800 shadow-sm backdrop-blur"
+                className="flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-800"
               >
                 <Lock className="h-3 w-3" />
                 Privé
               </span>
             )}
-            <span className="flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gray-700 shadow-sm backdrop-blur">
+            <span className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[11px] font-medium text-gray-700">
               <span className={cn("h-1.5 w-1.5 rounded-full", cfg.dot)} />
               {cfg.label}
             </span>
           </div>
-          <span className="absolute -bottom-5 left-5 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg shadow-card-hover ring-4 ring-white">
+          <span className="absolute -bottom-4 left-5 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-base shadow-card">
             {platformIcon(meeting.platform)}
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col px-5 pb-5 pt-8">
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-7">
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-gray-900 transition-colors group-hover:text-indigo-700">
           {meeting.title}
         </h3>

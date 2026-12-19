@@ -46,7 +46,7 @@ function MeetingsContent() {
   }, [loadMeetings]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-[1600px] px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8">
       {/* Filter bar */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -97,7 +97,7 @@ function MeetingsContent() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {meetings.map((m) => (
             <MeetingCard key={m.id} meeting={m} />
           ))}

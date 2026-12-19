@@ -24,21 +24,14 @@ export default function CardCover({ id, color }: { id: string; color?: string | 
   const base = color ?? "var(--color-indigo-500)";
   return (
     <div
-      className="relative h-20 overflow-hidden"
-      style={{
-        background: `linear-gradient(135deg, ${base} 0%, color-mix(in oklab, ${base} 55%, var(--color-violet-500)) 100%)`,
-      }}
+      className="relative h-14 overflow-hidden"
+      style={{ background: `color-mix(in oklab, ${base} 8%, #fff)` }}
     >
-      <div
-        className="absolute inset-0 opacity-60"
-        style={{ background: "radial-gradient(circle at 85% 0%, rgb(255 255 255 / 0.35), transparent 55%)" }}
-      />
-      <svg viewBox={`0 0 ${count * 6} 60`} preserveAspectRatio="none" className="absolute inset-x-4 bottom-0 h-14 w-[calc(100%-2rem)]" aria-hidden="true">
+      <svg viewBox={`0 0 ${count * 6} 60`} preserveAspectRatio="none" className="absolute inset-x-4 bottom-0 h-10 w-[calc(100%-2rem)]" aria-hidden="true">
         {bars.map((b, i) => (
-          <rect key={i} x={i * 6 + 1} y={Math.round(56 - b * 52)} width="3" height={Math.round(b * 52)} rx="1.5" fill="#fff" fillOpacity={Math.round((0.25 + b * 0.35) * 100) / 100} />
+          <rect key={i} x={i * 6 + 1} y={Math.round(60 - b * 56)} width="3" height={Math.round(b * 56)} rx="1.5" fill={base} fillOpacity={Math.round((0.15 + b * 0.25) * 100) / 100} />
         ))}
       </svg>
-      <div className="bg-grain absolute inset-0" />
     </div>
   );
 }
